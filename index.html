@@ -4,88 +4,200 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070b14">
-<title>ساحة الليزر برو - التحديث الأسطوري</title>
+<title>ساحة الليزر برو</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;overflow:hidden;width:100vw;height:100vh}
+body{background:#060913;color:#fff;overflow:hidden;width:100vw;height:100vh}
 video#camera{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .25s ease,filter .3s ease}
 video.night-vision{filter:brightness(1.6) contrast(1.4) sepia(100%) hue-rotate(70deg) saturate(400%)}
 #nv-grid{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;background:linear-gradient(rgba(0,255,65,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.08) 1px,transparent 1px);background-size:25px 25px}
 
-/* شاشة البداية */
 #setup-screen{position:fixed;inset:0;background:radial-gradient(circle at top,#111d35,#060913);z-index:100;display:flex;flex-direction:column;padding:12px;overflow-y:auto;gap:8px;justify-content:space-between}
-.lobby-header{text-align:center}.lobby-header h1{color:#00f0ff;font-size:1.4rem;text-shadow:0 2px 12px #000}
-.badges{display:flex;justify-content:center;gap:6px;margin-top:4px}.badge{background:rgba(34,197,94,.2);border:1px solid #22c55e;color:#22c55e;padding:2px 8px;border-radius:20px;font-size:.66rem;font-weight:700}
-.card{background:rgba(16,24,39,.9);padding:10px;border-radius:12px;border:1px solid rgba(0,240,255,.35)}.card-title{font-size:.82rem;color:#facc15;font-weight:700;margin-bottom:6px}
+.lobby-header{text-align:center}.lobby-header h1{color:#00f0ff;font-size:1.35rem}
+.badges{display:flex;justify-content:center;gap:6px;margin-top:4px}.badge{background:rgba(34,197,94,.2);border:1px solid #22c55e;color:#22c55e;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:700}
+.card{background:rgba(16,24,39,.92);padding:10px;border-radius:12px;border:1px solid rgba(0,240,255,.35)}.card-title{font-size:.8rem;color:#facc15;font-weight:700;margin-bottom:5px}
 .loadout-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gun-box{background:rgba(11,17,30,.95);border:1.5px solid #00f0ff;border-radius:10px;padding:6px;text-align:center}
 .switch-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #2a3b55;font-size:.76rem}
 input[type="checkbox"]{width:18px;height:18px;accent-color:#00f0ff}
-input[type="text"],button{width:100%;padding:9px;border-radius:9px;border:none;font-size:.86rem;margin-top:5px}
-input[type="text"]{background:#0b111e;color:#00f0ff;border:1.5px solid #334155;text-align:center;font-weight:900;font-size:.78rem;direction:ltr}
+input[type="text"],button{width:100%;padding:8px;border-radius:9px;border:none;font-size:.85rem;margin-top:5px}
+input[type="text"]{background:#0b111e;color:#00f0ff;border:1.5px solid #334155;text-align:center;font-weight:900;font-size:.76rem;direction:ltr}
 button{background:#00f0ff;color:#000;font-weight:800;cursor:pointer}button.secondary{background:#334155;color:#fff}
-button.scan-btn{background:linear-gradient(90deg,#10b981,#059669);color:#fff;font-size:.9rem}
-button.training-btn{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000;font-size:.95rem;padding:11px}
-button.start-btn{background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-size:1.02rem;padding:11px;box-shadow:0 0 20px rgba(239,68,68,.5)}
-.row{display:flex;gap:8px}#room-box{display:none;flex-direction:column;gap:6px;margin-top:6px}
-.qr-flex{display:flex;flex-direction:column;align-items:center;background:#050811;padding:10px;border-radius:10px;border:1px dashed #facc15;gap:6px}
-#qr-canvas{background:#fff;padding:8px;border-radius:8px;width:190px;height:190px;display:none}
-.code-display{font-size:.68rem;font-weight:700;color:#facc15;word-break:break-all;direction:ltr;user-select:all;max-height:60px;overflow-y:auto;width:100%;text-align:left}
+button.scan-btn{background:linear-gradient(90deg,#10b981,#059669);color:#fff;font-size:.88rem}
+button.training-btn{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000;font-size:.92rem;padding:10px}
+button.start-btn{background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-size:1rem;padding:10px}
+.row{display:flex;gap:8px}#room-box{display:none;flex-direction:column;gap:5px;margin-top:5px}
+.qr-flex{display:flex;align-items:center;background:#050811;padding:8px;border-radius:10px;border:1px dashed #facc15;gap:8px}
+#qr-canvas{background:#fff;padding:5px;border-radius:6px;width:120px;height:120px;display:none;flex-shrink:0}
+.code-display{font-size:.66rem;font-weight:700;color:#facc15;word-break:break-all;direction:ltr;user-select:all;max-height:95px;overflow-y:auto;flex:1;text-align:left}
 
-/* نافذة الماسح الضوئي المدمج */
 #qr-scanner-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
-#qr-video-box{position:relative;width:270px;height:270px;border:3px solid #10b981;border-radius:16px;overflow:hidden;box-shadow:0 0 25px rgba(16,185,129,.5)}
+#qr-video-box{position:relative;width:250px;height:250px;border:3px solid #10b981;border-radius:16px;overflow:hidden}
 #qr-video{width:100%;height:100%;object-fit:cover}
-.scan-line{position:absolute;top:0;left:0;width:100%;height:3px;background:#10b981;box-shadow:0 0 10px #10b981;animation:scanAnim 2s infinite linear}
+.scan-line{position:absolute;top:0;left:0;width:100%;height:3px;background:#10b981;animation:scanAnim 2s infinite linear}
 @keyframes scanAnim{0%{top:0}50%{top:100%}100%{top:0}}
 
-/* واجهة اللعب بالعرض */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
 #home-back-btn{position:fixed;top:10px;left:12px;z-index:45;pointer-events:auto;width:auto;margin:0;padding:6px 10px;border-radius:9px;background:rgba(15,23,42,.9);border:1.5px solid #ef4444;color:#fff;font-size:.72rem;font-weight:800}
 #scoreboard{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:2px solid #00f0ff;border-radius:14px;padding:3px 16px;display:flex;align-items:center;gap:14px;z-index:35}
 .score-box{text-align:center}.score-label{font-size:.62rem;color:#cbd5e1}.score-val{font-size:1.35rem;font-weight:900}
-#my-kills{color:#38bdf8;text-shadow:0 0 8px #0284c7}#enemy-kills{color:#ef4444;text-shadow:0 0 8px #dc2626}
+#my-kills{color:#38bdf8}#enemy-kills{color:#ef4444}
 #match-timer{font-size:.9rem;font-weight:900;color:#fff;background:#1e293b;padding:2px 8px;border-radius:6px}.target-limit{font-size:.62rem;color:#facc15;text-align:center}
 #kill-feed{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);padding:2px 12px;border-radius:20px;font-size:.68rem;color:#38bdf8;white-space:nowrap;z-index:35}
-
-/* شريط الصحة والذخيرة */
 #bars-container{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:220px;display:flex;flex-direction:column;gap:3px;z-index:35}
 .bar-bg{background:rgba(0,0,0,.8);padding:3px;border-radius:8px;border:1px solid #475569}#health-bar{height:8px;width:100%;background:#38bdf8;border-radius:5px;transition:width .2s}
 #health-text{text-align:center;font-size:.65rem;font-weight:700}#ammo-row{text-align:center;background:rgba(0,0,0,.8);padding:2px 8px;border-radius:8px;border:1px solid #334155;font-size:.72rem;font-weight:700;color:#facc15}
-
-/* البيك يمين ويسار */
 #peek-controls{position:fixed;top:52%;left:18px;transform:translateY(-50%);display:flex;gap:8px;pointer-events:auto;z-index:40}
 .peek-btn{width:44px;height:44px;border-radius:10px;background:rgba(15,23,42,.88);border:2px solid #facc15;color:#facc15;font-size:1.1rem;font-weight:900;margin:0;padding:0;display:flex;align-items:center;justify-content:center}
-.peek-btn.active{background:#facc15;color:#000;box-shadow:0 0 12px #facc15}
-
-/* السكوبات والتصويب */
+.peek-btn.active{background:#facc15;color:#000}
 #scope-overlay{position:fixed;inset:0;pointer-events:none;z-index:8;display:none;align-items:center;justify-content:center}
-.scope-lens{width:240px;height:240px;border-radius:50%;border:4px solid #0f172a;box-shadow:0 0 0 2000px rgba(0,0,0,.78),inset 0 0 25px rgba(0,240,255,.25);position:relative;display:flex;align-items:center;justify-content:center}
+.scope-lens{width:240px;height:240px;border-radius:50%;border:4px solid #0f172a;box-shadow:0 0 0 2000px rgba(0,0,0,.78);position:relative;display:flex;align-items:center;justify-content:center}
 .scope-cross-h{position:absolute;width:100%;height:1.5px;background:rgba(255,30,30,.75)}.scope-cross-v{position:absolute;height:100%;width:1.5px;background:rgba(255,30,30,.75)}
-.scope-dot{width:7px;height:7px;background:#ff1a1a;border-radius:50%;box-shadow:0 0 8px #ff1a1a;z-index:2}.holo-ring{width:44px;height:44px;border:2.5px solid #ff1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.scope-dot{width:7px;height:7px;background:#ff1a1a;border-radius:50%;z-index:2}.holo-ring{width:44px;height:44px;border:2.5px solid #ff1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #default-crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;pointer-events:none;z-index:9;display:flex;align-items:center;justify-content:center}
 #default-crosshair::before{content:'';position:absolute;width:26px;height:2px;background:rgba(255,40,40,.85)}#default-crosshair::after{content:'';position:absolute;height:26px;width:2px;background:rgba(255,40,40,.85)}
 .center-pip{width:5px;height:5px;background:#ff1a1a;border-radius:50%;z-index:2}
-
-/* أزرار التحكم الجانبية للعرض */
 #scope-selector-box{position:fixed;right:155px;top:12px;z-index:40;pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 #current-scope-btn{background:rgba(15,23,42,.92);border:2px solid #facc15;color:#facc15;padding:6px 10px;border-radius:9px;font-size:.72rem;font-weight:900;width:auto;margin:0}
 #scope-menu{display:none;flex-direction:column;gap:4px;background:rgba(10,15,28,.95);border:1.5px solid #00f0ff;padding:5px;border-radius:9px;min-width:100px;max-height:190px;overflow-y:auto}
 .scope-item{background:#1e293b;color:#fff;padding:5px 8px;border-radius:6px;font-size:.7rem;font-weight:700;margin:0}.scope-item.selected{border:1px solid #facc15;color:#facc15}
-
 #weapon-switch-bar{position:fixed;left:18px;bottom:14px;z-index:40;pointer-events:auto;display:flex;gap:6px}
 .slot-btn{width:84px;padding:6px;border-radius:9px;background:rgba(15,23,42,.88);border:2px solid #475569;color:#cbd5e1;font-size:.68rem;font-weight:900;margin:0}
 .slot-btn.active{border-color:#00f0ff;background:rgba(0,240,255,.22);color:#fff}
-
 #side-abilities{position:fixed;right:12px;top:12px;display:flex;gap:5px;pointer-events:auto;z-index:30}
 #left-tools{position:fixed;left:95px;top:10px;display:flex;gap:6px;pointer-events:auto;z-index:30}
 .ability-btn{width:46px;height:46px;border-radius:10px;background:rgba(15,23,42,.9);border:1.5px solid #00f0ff;color:#fff;font-size:.52rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;margin:0;line-height:1.1}
 .ability-btn:disabled{opacity:.35}.ability-icon{font-size:.95rem;margin-bottom:2px}
-
-/* زر الإطلاق والتعشيق */
 #controls{position:fixed;right:20px;bottom:18px;pointer-events:auto;z-index:35;display:flex;align-items:center;gap:12px}
-#main-fire-btn{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ff2a2a 0%,#991b1b 100%);border:3.5px solid #fff;color:#fff;font-size:1.7rem;box-shadow:0 0 22px rgba(255,26,26,.85);display:flex;align-items:center;justify-content:center;margin:0;touch-action:none}
-#main-fire-btn:active{transform:scale(.9)}
+#main-fire-btn{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ff2a2a,#991b1b);border:3.5px solid #fff;color:#fff;font-size:1.7rem;display:flex;align-items:center;justify-content:center;margin:0;touch-action:none}
 #side-reload-btn{width:50px;height:50px;border-radius:50%;background:rgba(15,23,42,.92);border:2px solid #facc15;color:#facc15;font-size:.65rem;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0}
+#weapon-barrel{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:42px;height:65px;background:linear-gradient(180deg,#ef4444,#1e293b,#0f172a);border-top-left-radius:12px;border-top-right-radius:12px;border:2px solid #ef4444;z-index:12;transition:transform .08s}
+#laser-beam-3d{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:22px;height:calc(50vh - 60px);background:linear-gradient(to top,rgba(255,20,20,.98),#fff);clip-path:polygon(15% 100%,85% 100%,54% 0%,46% 0%);display:none;z-index:15;pointer-events:none}
+#laser-impact{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 15%,#ff1a1a 55%,transparent 75%);display:none;z-index:16;pointer-events:none}
 
-/* المؤثرات والدخان والانفجار والدرع */
+
+ #red-damage-popup{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);color:#ff1a1a;font-size:1.9rem;font-weight:900;text-shadow:0 0 12px #000;display:none;z-index:28;pointer-events:none}
+#smoke-screen{position:fixed;inset:0;background:radial-gradient(circle at 50% 60%,rgba(226,232,240,.96) 15%,rgba(148,163,184,.94) 55%,rgba(71,85,105,.96) 100%);display:none;z-index:88;pointer-events:none}
+#death-glow-overlay{position:fixed;inset:0;background:radial-gradient(circle,rgba(239,68,68,.35),rgba(220,38,38,.92));box-shadow:inset 0 0 80px #ff0000;display:none;z-index:85;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#shield-overlay{position:fixed;inset:0;border:8px solid #38bdf8;box-shadow:inset 0 0 45px rgba(56,189,248,.75);display:none;z-index:18;pointer-events:none}
+#shield-badge{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:rgba(2,132,199,.9);border:1.5px solid #fff;color:#fff;padding:3px 12px;border-radius:20px;font-size:.75rem;font-weight:800;display:none;z-index:40}
+#hit-flash{position:fixed;inset:0;background:rgba(239,68,68,.75);display:none;z-index:20;pointer-events:none}
+#training-arena{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+.target-dummy{position:absolute;width:62px;height:95px;display:flex;flex-direction:column;align-items:center;transition:opacity .15s}
+.t-head{width:24px;height:24px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+.t-body{width:42px;height:42px;border-radius:8px;background:#0284c7;border:2px solid #fff;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:900}
+.t-legs{width:32px;height:24px;background:#334155;border:1.5px solid #94a3b8;border-radius:0 0 6px 6px}
+#gameover-screen{position:fixed;inset:0;background:radial-gradient(circle,#132238,#050811);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+.stats-box{width:100%;max-width:340px;background:rgba(22,32,50,.9);border:1px solid #00f0ff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.stat-row{display:flex;justify-content:space-between;font-size:.85rem;border-bottom:1px solid #2a3b55;padding-bottom:4px}
+</style>
+</head>
+<body>
+<video id="camera" autoplay playsinline></video><div id="nv-grid"></div>
+<div id="qr-scanner-modal">
+  <h3 style="color:#10b981;">📷 وجّه الكاميرا نحو QR صديقك</h3>
+  <div id="qr-video-box"><video id="qr-video" autoplay playsinline></video><div class="scan-line"></div></div>
+  <p id="scan-hint" style="font-size:.8rem;color:#cbd5e1;text-align:center;">اقترب قليلاً حتى يتضح المربع بالكامل</p>
+  <button class="secondary" onclick="closeQRScanner()" style="max-width:220px;">❌ إلغاء</button>
+</div>
+<div id="setup-screen">
+  <div class="lobby-header"><h1>🔫 ساحة الليزر برو</h1><div class="badges"><span class="badge">40 قتلة</span><span class="badge">ماسح QR مدمج</span><span class="badge">أوتو M4</span></div></div>
+  <div class="card">
+    <div class="card-title">1. العتاد والإعدادات:</div>
+    <div class="loadout-preview">
+      <div class="gun-box"><strong>🔥 M416 أوتوماتيك</strong><div style="font-size:.62rem;color:#cbd5e1;">40 طلقة | ضغط مطول سريع</div></div>
+      <div class="gun-box"><strong>🎯 سنايبر ليزر</strong><div style="font-size:.62rem;color:#cbd5e1;">8 طلقات | حتى سكوب 8</div></div>
+    </div>
+    <div class="switch-row"><span>🔦 وميض فلاش الكاميرا مع الطلقات</span><input type="checkbox" id="flash-toggle" checked></div>
+  </div>
+  <div class="card">
+    <div class="card-title">2. الربط مع صديقك بدون نت (QR بالكاميرا أو الرمز):</div>
+    <div class="row"><button onclick="createShortHost()">👑 إنشاء غرفة</button><button class="secondary" onclick="prepareShortGuest()">👤 دخول غرفة</button></div>
+    <div id="room-box">
+      <div class="qr-flex"><canvas id="qr-canvas"></canvas><div class="code-display" id="my-short-code">جاري توليد الرمز...</div></div>
+      <div class="row"><button class="secondary" onclick="copyShortCode()" style="padding:7px;font-size:.78rem;">📋 نسخ الرمز</button><button class="scan-btn" onclick="openQRScanner()" style="padding:7px;font-size:.82rem;">📷 مسح QR بالكاميرا</button></div>
+      <input type="text" id="partner-short-code" placeholder="أو الصق رمز صديقك يدوياً هنا...">
+      <button onclick="joinByShortCode()">🔗 اتصال فوري</button>
+    </div>
+    <p id="conn-status" style="margin-top:6px;font-size:.78rem;color:#facc15;text-align:center;">الحالة: جاهز للمعركة أو التدريب</p>
+  </div>
+  <div class="row"><button class="training-btn" onclick="startGame(true)">🎯 ساحة التدريب</button><button class="start-btn" onclick="startGame(false)">🔥 ابدأ المعركة (40 كل)</button></div>
+</div>
+<div id="hud">
+  <button id="home-back-btn" onclick="backToLobby()">🏠 خروج</button>
+  <div id="scoreboard"><div class="score-box"><div class="score-label">كلاتي (أزرق)</div><div class="score-val" id="my-kills">0</div></div><div><div id="match-timer">08:00</div><div class="target-limit" id="mode-limit-text">من 40 قتلة</div></div><div class="score-box"><div class="score-label">كلاته (أحمر)</div><div class="score-val" id="enemy-kills">0</div></div></div>
+  <div id="kill-feed">⚡ المعركة بدأت! اضغط مطولاً للرمي السريع بالـ M416</div>
+  <div id="shield-badge">🛡️ درع الحماية مفعل (5 ثوانٍ)</div>
+  <div id="left-tools"><button class="ability-btn" onclick="toggleNightVision()"><span class="ability-icon">👁️</span><span>ليلي</span></button><button class="ability-btn" onclick="switchCamera()"><span class="ability-icon">🔄</span><span>كاميرا</span></button></div>
+  <div id="scope-selector-box"><button id="current-scope-btn" onclick="toggleScopeMenu()">🔭 عادي ▾</button><div id="scope-menu"></div></div>
+  <div id="side-abilities"><button class="ability-btn" id="btn-smoke" onclick="throwSmoke()"><span class="ability-icon">🌫️</span><span>قنبلة دخانية</span></button><button class="ability-btn" id="btn-frag" onclick="throwFrag()"><span class="ability-icon">💣</span><span>قنبلة تفجيرية</span></button><button class="ability-btn" id="btn-medkit" onclick="useMedkit()"><span class="ability-icon">💊</span><span>إسعاف</span></button></div>
+  <div id="peek-controls"><button class="peek-btn" id="peek-left-btn" onclick="togglePeek('left')">↖️</button><button class="peek-btn" id="peek-right-btn" onclick="togglePeek('right')">↗️</button></div>
+  <div id="weapon-switch-bar"><button class="slot-btn active" id="slot-m4" onclick="switchWeapon('m4')">🔥 M416<br><span id="m4-ammo-mini" style="font-size:.62rem;color:#facc15;">40/40</span></button><button class="slot-btn" id="slot-sniper" onclick="switchWeapon('sniper')">🎯 سنايبر<br><span id="sniper-ammo-mini" style="font-size:.62rem;color:#facc15;">8/8</span></button></div>
+  <div id="bars-container"><div class="bar-bg"><div id="health-bar"></div><div id="health-text">دمك: 100%</div></div><div id="ammo-row"><span id="ammo-text">🔥 M416: 40 / 40</span></div></div>
+  <div id="training-arena"></div>
+  <div id="default-crosshair"><div class="center-pip"></div></div>
+  <div id="scope-overlay"><div class="scope-lens"><div class="scope-cross-h" id="sc-h"></div><div class="scope-cross-v" id="sc-v"></div><div class="holo-ring" id="sc-holo"><div class="scope-dot"></div></div><div class="scope-dot" id="sc-dot"></div></div></div>
+  <div id="weapon-barrel"></div><div id="laser-beam-3d"></div><div id="laser-impact"></div><div id="red-damage-popup"></div>
+  <div id="hit-flash"></div><div id="smoke-screen"></div><div id="shield-overlay"></div>
+  <div id="death-glow-overlay"><h1 style="font-size:2.3rem;color:#fff;">💀 تم قتلك!</h1><p style="font-size:1rem;color:#fef2f2;margin-top:8px;">سيتم تفعيل درع الحماية لمدة 5 ثوانٍ...</p></div>
+  <div id="controls"><button id="side-reload-btn" onclick="reloadWeapon()"><span style="font-size:1rem;">🔄</span><span>تعشيق</span></button><button id="main-fire-btn" onpointerdown="startFiring(event)" onpointerup="stopFiring()" onpointerleave="stopFiring()" onpointercancel="stopFiring()">🔥</button></div>
+</div>
+<div id="gameover-screen">
+  <h1 id="winner-title" style="font-size:1.8rem;"></h1>
+  <div class="stats-box"><div class="stat-row"><span>النتيجة (أنت - خصمك):</span><strong id="final-score" style="color:#38bdf8;">0 - 0</strong></div><div class="stat-row"><span>إجمالي الطلقات:</span><strong id="stat-shots">0</strong></div><div class="stat-row"><span>الهيدشوت:</span><strong id="stat-headshots" style="color:#ef4444;">0</strong></div><div class="stat-row"><span>إصابات الجسم / الأرجل:</span><strong id="stat-body-legs">0 / 0</strong></div></div>
+  <button onclick="backToLobby()" style="max-width:260px;background:#22c55e;color:#000;">🏠 العودة للقائمة الرئيسية</button>
+</div>
+ <script>
+const QRGen=(()=>{const E=new Uint8Array(512),L=new Uint8Array(256);let x=1;for(let i=0;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x&256)x^=285}for(let i=255;i<512;i++)E[i]=E[i-255];const m=(a,b)=>a&&b?E[L[a]+L[b]]:0;function pm(p,q){const r=new Uint8Array(p.length+q.length-1);for(let i=0;i<p.length;i++)for(let j=0;j<q.length;j++)r[i+j]^=m(p[i],q[j]);return r}function gp(n){let g=new Uint8Array([1]);for(let i=0;i<n;i++)g=pm(g,new Uint8Array([1,E[i]]));return g}const V=[null,{s:21,t:26,e:7,b:[1,19]},{s:25,t:44,e:10,b:[1,34]},{s:29,t:70,e:15,b:[1,55]},{s:33,t:100,e:20,b:[1,80]},{s:37,t:134,e:26,b:[1,108]},{s:41,t:172,e:18,b:[2,68]},{s:45,t:196,e:20,b:[2,78]},{s:49,t:242,e:24,b:[2,97]},{s:53,t:292,e:30,b:[2,116]},{s:57,t:346,e:18,b:[2,68,2,69]},{s:61,t:404,e:20,b:[4,81]},{s:65,t:466,e:24,b:[2,92,2,93]}],A=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58]];function enc(txt){const by=new TextEncoder().encode(txt);let v=1;for(;v<V.length;v++){const nb=V[v].b.length===2?V[v].b[0]:V[v].b[0]+V[v].b[2],cap=V[v].t-V[v].e*nb;if(by.length+(v>=10?3:2)<=cap)break}if(v>=V.length)return null;const inf=V[v],N=inf.s,nb=inf.b.length===2?inf.b[0]:inf.b[0]+inf.b[2],dc=inf.t-inf.e*nb,bits=[],pb=(val,l)=>{for(let i=l-1;i>=0;i--)bits.push((val>>i)&1)};pb(4,4);pb(by.length,v>=10?16:8);by.forEach(b=>pb(b,8));pb(0,Math.min(4,dc*8-bits.length));while(bits.length%8!==0)bits.push(0);const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b)}while(cw.length<dc)cw.push(cw.length%2?0x11:0xEC);const bs=[];for(let i=0;i<inf.b[0];i++)bs.push(inf.b[1]);if(inf.b.length===4)for(let i=0;i<inf.b[2];i++)bs.push(inf.b[3]);const db=[],eb=[],g=gp(inf.e);let off=0;bs.forEach(l=>{const blk=cw.slice(off,off+l);off+=l;db.push(blk);const msg=new Uint8Array(l+inf.e);msg.set(blk);for(let i=0;i<l;i++){const c=msg[i];if(c)for(let j=0;j<g.length;j++)msg[i+j]^=m(g[j],c)}eb.push(Array.from(msg.slice(l)))});const fb=[];for(let i=0;i<Math.max(...bs);i++)db.forEach(b=>{if(i<b.length)fb.push(b[i])});for(let i=0;i<inf.e;i++)eb.forEach(b=>fb.push(b[i]));const gr=Array.from({length:N},()=>new Int8Array(N).fill(-1)),fx=Array.from({length:N},()=>new Uint8Array(N)),sm=(r,c,val,f=1)=>{if(r>=0&&r<N&&c>=0&&c<N){gr[r][c]=val?1:0;if(f)fx[r][c]=1}},df=(r,c)=>{for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){const i7=dr>=0&&dr<=6&&dc>=0&&dc<=6;sm(r+dr,c+dc,i7&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)))}};df(0,0);df(0,N-7);df(N-7,0);const ap=A[v];for(let i=0;i<ap.length;i++)for(let j=0;j<ap.length;j++){const r=ap[i],c=ap[j];if(!fx[r][c])for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)sm(r+dr,c+dc,Math.abs(dr)===2||Math.abs(dc)===2||(!dr&&!dc))}for(let i=8;i<N-8;i++){sm(6,i,i%2===0);sm(i,6,i%2===0)}sm(N-8,8,1);for(let i=0;i<9;i++)if(i!==6){fx[8][i]=1;fx[i][8]=1}for(let i=0;i<8;i++){fx[8][N-1-i]=1;fx[N-1-i][8]=1}if(v>=7)for(let i=0;i<6;i++)for(let j=0;j<3;j++){fx[i][N-11+j]=1;fx[N-11+j][i]=1}const ab=[];fb.forEach(b=>{for(let i=7;i>=0;i--)ab.push((b>>i)&1)});let bi=0,dir=-1;for(let col=N-1;col>0;col-=2){if(col===6)col--;for(let st=0;st<N;st++){const r=dir===-1?N-1-st:st;for(let d=0;d<2;d++){const c=col-d;if(!fx[r][c]){const bit=bi<ab.length?ab[bi++]:0;gr[r][c]=bit^((r+c)%2===0?1:0)}}}dir*=-1}const fmt=0x77C4,fc1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]],fc2=[[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];for(let i=0;i<15;i++){const b=(fmt>>(14-i))&1;gr[fc1[i][0]][fc1[i][1]]=b;gr[fc2[i][0]][fc2[i][1]]=b}if(v>=7){const VB=[0,0,0,0,0,0,0,0x07C94,0x085BC,0x09A99,0x0A4D3,0x0BBF6,0x0C762][v];for(let i=0;i<18;i++){const b=(VB>>i)&1,r=Math.floor(i/3),c=N-11+(i%3);gr[r][c]=b;gr[c][r]=b}}return gr}return{draw(cv,txt){const gr=enc(txt);if(!gr)return false;const N=gr.length,sc=Math.max(4,Math.floor(180/(N+4)));cv.width=cv.height=(N+4)*sc;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(gr[r][c]===1)ctx.fillRect((c+2)*sc,(r+2)*sc,sc,sc);cv.style.display='block';return true}}})();
+const TARGET_KILLS=40,WEAPONS={m4:{name:"M416",icon:"🔥",maxAmmo:40,reloadTime:1800,bodyDmg:50,fireRate:115},sniper:{name:"سنايبر",icon:"🎯",maxAmmo:8,reloadTime:2200,bodyDmg:75,fireRate:900}},SCOPES=[{id:'none',name:'عادي',zoom:1,type:'none'},{id:'reddot',name:'نقطة',zoom:1.25,type:'dot'},{id:'holo',name:'هولو',zoom:1.35,type:'holo'},{id:'x2',name:'سكوب 2',zoom:2,type:'cross'},{id:'x3',name:'سكوب 3',zoom:3,type:'cross'},{id:'x4',name:'سكوب 4',zoom:4,type:'cross'},{id:'x6',name:'سكوب 6',zoom:6,type:'cross'},{id:'x8',name:'سكوب 8',zoom:8,type:'cross',sniperOnly:true}];
+let activeSlot='m4',ammoPool={m4:40,sniper:8},scopePool={m4:'none',sniper:'none'},myHealth=100,enemyVirtualHealth=100,myKills=0,enemyKills=0,isReloading=false,isShielded=false,isDead=false,gameActive=false,isTrainingMode=false,peekState='none',isNightVision=false,timeLeft=480,timerInterval=null,currentFacingMode="environment",videoTrack=null,stats={shots:0,headshots:0,bodyHits:0,legHits:0},devicePitch=65,autoFireInterval=null,audioCtx=null,peerConn=null,dataChannel=null,qrStream=null,qrScanTimer=null,trainingTargets=[],trainingLoop=null;
+window.addEventListener('deviceorientation',e=>{if(e.beta!==null)devicePitch=e.beta});
+function compressSDP(desc){const ls=desc.sdp.split('\r\n'),u=(ls.find(l=>l.startsWith('a=ice-ufrag:'))||'').split(':')[1]||'',p=(ls.find(l=>l.startsWith('a=ice-pwd:'))||'').split(':')[1]||'',f=(ls.find(l=>l.startsWith('a=fingerprint:'))||'').replace('a=fingerprint:sha-256 ',''),cd=ls.find(l=>l.startsWith('a=candidate:')&&l.includes('typ host')&&l.includes('udp'))||ls.find(l=>l.startsWith('a=candidate:'))||'',pt=cd.split(' ');return JSON.stringify({t:desc.type==='offer'?'o':'a',u,p,f,i:pt[4]||'',o:pt[5]||''})}
+function decompressSDP(str){try{const d=JSON.parse(str);if(d.sdp)return d;const type=d.t==='o'?'offer':'answer',role=type==='offer'?'actpass':'active',sdp=['v=0','o=- 123456789 2 IN IP4 127.0.0.1','s=-','t=0 0','a=group:BUNDLE 0','a=msid-semantic: WMS','m=application 9 UDP/DTLS/SCTP webrtc-datachannel',`c=IN IP4 ${d.i||'0.0.0.0'}`,`a=candidate:1 1 udp 2122260223 ${d.i} ${d.o} typ host`,`a=ice-ufrag:${d.u}`,`a=ice-pwd:${d.p}`,`a=fingerprint:sha-256 ${d.f}`,`a=setup:${role}`,'a=mid:0','a=sctp-port:5000',''].join('\r\n');return{type,sdp}}catch(e){return JSON.parse(atob(str))}}
+async function openQRScanner(){const md=document.getElementById('qr-scanner-modal'),vd=document.getElementById('qr-video');md.style.display='flex';try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});vd.srcObject=qrStream;if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['qr_code']});qrScanTimer=setInterval(async()=>{try{const cs=await det.detect(vd);if(cs.length>0&&cs[0].rawValue){const v=cs[0].rawValue;closeQRScanner();document.getElementById('partner-short-code').value=v;playTone(880,'sine',.2);joinByShortCode()}}catch(err){}},300)}else{document.getElementById('scan-hint').innerText="استخدم زر نسخ الرمز النصي"}}catch(e){alert("يرجى السماح بصلاحية الكاميرا");closeQRScanner()}}
+function closeQRScanner(){if(qrScanTimer){clearInterval(qrScanTimer);qrScanTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}document.getElementById('qr-scanner-modal').style.display='none'}
+function setupPeerEvents(pc){pc.onicecandidate=e=>{if(!e.candidate){const c=compressSDP(pc.localDescription);document.getElementById('my-short-code').innerText=c;QRGen.draw(document.getElementById('qr-canvas'),c)}}}
+function setupDataChannel(dc){dataChannel=dc;dc.onopen=()=>{document.getElementById('conn-status').innerText="✅ متصل بصديقك بنجاح! ابدأ المعركة الآن";document.getElementById('conn-status').style.color="#22c55e";playTone(660,'sine',.25)};dc.onmessage=e=>handleNetworkMessage(JSON.parse(e.data))}
+async function createShortHost(){document.getElementById('room-box').style.display='flex';peerConn=new RTCPeerConnection({iceServers:[]});setupPeerEvents(peerConn);setupDataChannel(peerConn.createDataChannel("laser"));const off=await peerConn.createOffer();await peerConn.setLocalDescription(off)}
+function prepareShortGuest(){document.getElementById('room-box').style.display='flex';document.getElementById('qr-canvas').style.display='none';document.getElementById('my-short-code').innerText="اضغط (مسح QR بالكاميرا) لتصوير كود صديقك"}
+async function joinByShortCode(){const raw=document.getElementById('partner-short-code').value.trim();if(!raw)return alert("امسح QR أو الصق الرمز أولاً");const desc=decompressSDP(raw);if(desc.type==='offer'){peerConn=new RTCPeerConnection({iceServers:[]});setupPeerEvents(peerConn);peerConn.ondatachannel=e=>setupDataChannel(e.channel);await peerConn.setRemoteDescription(desc);const ans=await peerConn.createAnswer();await peerConn.setLocalDescription(ans);document.getElementById('conn-status').innerText="ظهر رمز QR الخاص بك الآن! دَع صديقك يمسحه"}else if(desc.type==='answer'&&peerConn){await peerConn.setRemoteDescription(desc)}}
+function copyShortCode(){navigator.clipboard.writeText(document.getElementById('my-short-code').innerText);alert("تم نسخ الرمز!")}
+function sendNetData(obj){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify(obj))}
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
  
+ function playGunSound(wt){try{initAudio();const now=audioCtx.currentTime,dur=wt==='sniper'?.55:.14,bs=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,bs,audioCtx.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<bs;i++)dt[i]=(Math.random()*2-1)*Math.exp(-i/(audioCtx.sampleRate*(wt==='sniper'?.14:.035)));const ns=audioCtx.createBufferSource();ns.buffer=buf;const fl=audioCtx.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(wt==='sniper'?1400:2400,now);fl.frequency.exponentialRampToValueAtTime(180,now+dur);const ng=audioCtx.createGain();ng.gain.setValueAtTime(wt==='sniper'?.95:.65,now);ng.gain.exponentialRampToValueAtTime(.01,now+dur);ns.connect(fl);fl.connect(ng);ng.connect(audioCtx.destination);ns.start(now);const osc=audioCtx.createOscillator(),og=audioCtx.createGain();osc.type=wt==='sniper'?'triangle':'sawtooth';osc.frequency.setValueAtTime(wt==='sniper'?160:220,now);osc.frequency.exponentialRampToValueAtTime(35,now+(wt==='sniper'?.25:.08));og.gain.setValueAtTime(wt==='sniper'?.85:.45,now);og.gain.exponentialRampToValueAtTime(.01,now+(wt==='sniper'?.25:.08));osc.connect(og);og.connect(audioCtx.destination);osc.start(now);osc.stop(now+(wt==='sniper'?.26:.09))}catch(e){}}
+function playExplosionSound(){try{initAudio();const now=audioCtx.currentTime,dur=.85,bs=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,bs,audioCtx.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<bs;i++)dt[i]=(Math.random()*2-1)*Math.exp(-i/(audioCtx.sampleRate*.25));const ns=audioCtx.createBufferSource();ns.buffer=buf;const fl=audioCtx.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(600,now);fl.frequency.exponentialRampToValueAtTime(55,now+dur);const g=audioCtx.createGain();g.gain.setValueAtTime(1,now);g.gain.exponentialRampToValueAtTime(.01,now+dur);ns.connect(fl);fl.connect(g);g.connect(audioCtx.destination);ns.start(now)}catch(e){}}
+function playSmokeSound(){try{initAudio();const now=audioCtx.currentTime,dur=1.1,bs=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,bs,audioCtx.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<bs;i++)dt[i]=(Math.random()*2-1)*Math.sin((i/bs)*Math.PI);const ns=audioCtx.createBufferSource();ns.buffer=buf;const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(1800,now);const g=audioCtx.createGain();g.gain.setValueAtTime(.45,now);g.gain.exponentialRampToValueAtTime(.01,now+dur);ns.connect(fl);fl.connect(g);g.connect(audioCtx.destination);ns.start(now)}catch(e){}}
+function playTone(f,t,d){try{initAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+function handleNetworkMessage(msg){if(msg.type==='hit'){if(isShielded||isDead){sendNetData({type:'shield_blocked'});return}if(msg.zone==='frag')playExplosionSound();myHealth=Math.max(0,myHealth-msg.dmg);updateHUD();flashScreen('hit-flash',250);if(myHealth<=0)triggerMyDeath()}else if(msg.type==='killed_you'){myKills++;updateHUD();document.getElementById('kill-feed').innerText="🔥 قتلت خصمك! (+1 نقطة زرقاء)";if(myKills>=TARGET_KILLS)endMatch(true)}else if(msg.type==='shield_blocked'){document.getElementById('kill-feed').innerText="🛡️ خصمك محمي بدرع الـ 5 ثوانٍ!"}else if(msg.type==='smoke'){playSmokeSound();flashScreen('smoke-screen',5000);document.getElementById('kill-feed').innerText="🌫️ ألقى خصمك قنبلة دخانية!"}}
+function triggerMyDeath(){isDead=true;stopFiring();enemyKills++;updateHUD();sendNetData({type:'killed_you'});const ov=document.getElementById('death-glow-overlay');ov.style.display='flex';playTone(140,'sawtooth',.6);if(enemyKills>=TARGET_KILLS){setTimeout(()=>{ov.style.display='none';endMatch(false)},1500);return}setTimeout(()=>{ov.style.display='none';isDead=false;myHealth=100;updateHUD();activateSpawnShield(5)},2500)}
+function activateSpawnShield(sec){isShielded=true;document.getElementById('shield-overlay').style.display='block';const b=document.getElementById('shield-badge');b.style.display='block';let l=sec;b.innerText=`🛡️ درع الحماية مفعل (${l} ث)`;const iv=setInterval(()=>{l--;if(l<=0){clearInterval(iv);isShielded=false;document.getElementById('shield-overlay').style.display='none';b.style.display='none'}else b.innerText=`🛡️ درع الحماية مفعل (${l} ث)`},1000)}
+function togglePeek(d){peekState=peekState===d?'none':d;document.getElementById('peek-left-btn').classList.toggle('active',peekState==='left');document.getElementById('peek-right-btn').classList.toggle('active',peekState==='right');applyCameraTransform()}
+function applyCameraTransform(){const sc=SCOPES.find(s=>s.id===scopePool[activeSlot])||SCOPES[0];let r=0,tx=0;if(peekState==='left'){r=-10;tx=25}if(peekState==='right'){r=10;tx=-25}document.getElementById('camera').style.transform=`scale(${sc.zoom}) rotate(${r}deg) translateX(${tx}px)`;document.getElementById('weapon-barrel').style.transform=`translateX(calc(-50% + ${-tx}px)) rotate(${r}deg)`}
+function initTrainingArena(){const ar=document.getElementById('training-arena');ar.innerHTML='';ar.style.display='block';trainingTargets=[{id:1,x:20,y:38,speed:0,hp:100,label:'ثابت'},{id:2,x:72,y:38,speed:0,hp:100,label:'ثابت'},{id:3,x:35,y:42,speed:.35,dir:1,hp:100,label:'متحرك'},{id:4,x:55,y:35,speed:.6,dir:-1,hp:100,label:'سريع'}];trainingTargets.forEach(t=>{const el=document.createElement('div');el.className='target-dummy';el.id='dummy-'+t.id;el.style.left=t.x+'%';el.style.top=t.y+'%';el.innerHTML=`<div class="t-head"></div><div class="t-body">${t.label}</div><div class="t-legs"></div>`;ar.appendChild(el)});trainingLoop=setInterval(()=>{trainingTargets.forEach(t=>{if(t.speed>0&&t.hp>0){t.x+=t.speed*t.dir;if(t.x>82||t.x<12)t.dir*=-1;document.getElementById('dummy-'+t.id).style.left=t.x+'%'}})},20)}
+function checkTrainingHit(z,dmg){const cx=window.innerWidth/2,cy=window.innerHeight/2;trainingTargets.forEach(t=>{if(t.hp<=0)return;const el=document.getElementById('dummy-'+t.id),rc=el.getBoundingClientRect();if(cx>=rc.left-15&&cx<=rc.right+15&&cy>=rc.top-15&&cy<=rc.bottom+15){const hd=cy<rc.top+28,fd=hd?100:dmg;t.hp-=fd;showDamagePopup(hd?"💥 هيدشوت 100!":`-${fd}`);if(t.hp<=0){myKills++;updateHUD();el.style.opacity='.15';setTimeout(()=>{t.hp=100;el.style.opacity='1'},2000)}}})}
+async function startGame(tr){closeQRScanner();initAudio();isTrainingMode=tr;gameActive=true;myHealth=100;enemyVirtualHealth=100;myKills=0;enemyKills=0;ammoPool={m4:40,sniper:8};stats={shots:0,headshots:0,bodyHits:0,legHits:0};document.getElementById('setup-screen').style.display='none';document.getElementById('hud').style.display='block';document.getElementById('mode-limit-text').innerText=tr?"وضع التدريب":"من 40 قتلة";try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}await startCamera();updateHUD();if(tr)initTrainingArena();else{document.getElementById('training-arena').style.display='none';activateSpawnShield(5);timeLeft=480;timerInterval=setInterval(()=>{timeLeft--;const m=String(Math.floor(timeLeft/60)).padStart(2,'0'),s=String(timeLeft%60).padStart(2,'0');document.getElementById('match-timer').innerText=`${m}:${s}`;if(timeLeft<=0)endMatch(myKills>=enemyKills)},1000)}}
+async function startCamera(){try{if(videoTrack)videoTrack.stop();const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:currentFacingMode},audio:false});document.getElementById('camera').srcObject=st;videoTrack=st.getVideoTracks()[0]}catch(e){}}
+function switchCamera(){currentFacingMode=currentFacingMode==="environment"?"user":"environment";startCamera()}
+function toggleNightVision(){isNightVision=!isNightVision;document.getElementById('camera').classList.toggle('night-vision',isNightVision);document.getElementById('nv-grid').style.display=isNightVision?'block':'none'}
+function switchWeapon(sl){stopFiring();if(isReloading||activeSlot===sl)return;activeSlot=sl;document.getElementById('slot-m4').classList.toggle('active',sl==='m4');document.getElementById('slot-sniper').classList.toggle('active',sl==='sniper');applyScope(scopePool[sl]);renderScopeMenu();updateHUD()}
+function renderScopeMenu(){const m=document.getElementById('scope-menu');m.innerHTML='';SCOPES.forEach(sc=>{if(sc.sniperOnly&&activeSlot!=='sniper')return;const b=document.createElement('button');b.className='scope-item'+(scopePool[activeSlot]===sc.id?' selected':'');b.innerText=sc.name;b.onclick=()=>{applyScope(sc.id);m.style.display='none'};m.appendChild(b)})}
+function toggleScopeMenu(){renderScopeMenu();const m=document.getElementById('scope-menu');m.style.display=m.style.display==='flex'?'none':'flex'}
+function applyScope(id){const sc=SCOPES.find(s=>s.id===id)||SCOPES[0];scopePool[activeSlot]=sc.id;document.getElementById('current-scope-btn').innerText=`🔭 ${sc.name} ▾`;applyCameraTransform();const o=document.getElementById('scope-overlay'),d=document.getElementById('default-crosshair');if(sc.type==='none'){o.style.display='none';d.style.display='flex'}else{o.style.display='flex';d.style.display='none';document.getElementById('sc-h').style.display=sc.type==='cross'?'block':'none';document.getElementById('sc-v').style.display=sc.type==='cross'?'block':'none';document.getElementById('sc-holo').style.display=sc.type==='holo'?'flex':'none';document.getElementById('sc-dot').style.display=sc.type==='holo'?'none':'block'}}
+function detectAimZone(dy){if(dy!==null){if(dy<-20)return{zone:'head',dmg:100};if(dy>20)return{zone:'legs',dmg:25}}if(devicePitch>82)return{zone:'head',dmg:100};if(devicePitch<45)return{zone:'legs',dmg:25};return{zone:'body',dmg:WEAPONS[activeSlot].bodyDmg}}
+  function startFiring(e){if(e&&e.preventDefault)e.preventDefault();stopFiring();fireWeapon(null);if(activeSlot==='m4'){autoFireInterval=setInterval(()=>{if(!gameActive||isReloading||isDead||ammoPool.m4<=0){stopFiring();if(ammoPool.m4<=0&&!isReloading)reloadWeapon();return}fireWeapon(null)},WEAPONS.m4.fireRate)}}
+function stopFiring(){if(autoFireInterval){clearInterval(autoFireInterval);autoFireInterval=null}}
+function fireWeapon(dy){if(!gameActive||isReloading||isDead)return;if(ammoPool[activeSlot]<=0){stopFiring();reloadWeapon();return}ammoPool[activeSlot]--;stats.shots++;updateHUD();playGunSound(activeSlot);const bm=document.getElementById('laser-beam-3d'),im=document.getElementById('laser-impact'),br=document.getElementById('weapon-barrel');bm.style.display='block';im.style.display='block';br.style.bottom='-8px';setTimeout(()=>{bm.style.display='none';im.style.display='none';br.style.bottom='0px'},65);triggerTorchFlash();const aim=detectAimZone(dy);if(aim.zone==='head')stats.headshots++;else if(aim.zone==='legs')stats.legHits++;else stats.bodyHits++;if(isTrainingMode){checkTrainingHit(aim.zone,aim.dmg);return}if(dataChannel&&dataChannel.readyState==='open'){sendNetData({type:'hit',dmg:aim.dmg,zone:aim.zone});showDamagePopup(aim.zone==='head'?"🎯 هيدشوت!":`-${aim.dmg}`)}else{enemyVirtualHealth-=aim.dmg;showDamagePopup(aim.zone==='head'?"💥 هيدشوت 100!":`-${aim.dmg}`);if(enemyVirtualHealth<=0){myKills++;enemyVirtualHealth=100;updateHUD();document.getElementById('kill-feed').innerText=`🔵 قتلة لك! النتيجة: ${myKills} / ${TARGET_KILLS}`;if(myKills>=TARGET_KILLS)endMatch(true)}}}
+function triggerTorchFlash(){if(!document.getElementById('flash-toggle').checked||!videoTrack)return;try{videoTrack.applyConstraints({advanced:[{torch:true}]});setTimeout(()=>videoTrack.applyConstraints({advanced:[{torch:false}]}),55)}catch(e){}}
+function reloadWeapon(){stopFiring();if(isReloading||ammoPool[activeSlot]===WEAPONS[activeSlot].maxAmmo)return;isReloading=true;document.getElementById('ammo-text').innerText="🔄 جاري التعشيق...";playTone(420,'sine',.15);setTimeout(()=>{ammoPool[activeSlot]=WEAPONS[activeSlot].maxAmmo;isReloading=false;updateHUD()},WEAPONS[activeSlot].reloadTime)}
+function throwSmoke(){document.getElementById('btn-smoke').disabled=true;playSmokeSound();sendNetData({type:'smoke'});document.getElementById('kill-feed').innerText="🌫️ ألقيت قنبلة دخانية لحجب الرؤية!";if(!dataChannel||dataChannel.readyState!=='open')flashScreen('smoke-screen',4500)}
+function throwFrag(){document.getElementById('btn-frag').disabled=true;playExplosionSound();if(isTrainingMode){showDamagePopup("💣 انفجار قنبلة تفجيرية!");trainingTargets.forEach(t=>{t.hp=0;document.getElementById('dummy-'+t.id).style.opacity='.15'});setTimeout(()=>trainingTargets.forEach(t=>{t.hp=100;document.getElementById('dummy-'+t.id).style.opacity='1'}),2000)}else{sendNetData({type:'hit',dmg:85,zone:'frag'});showDamagePopup("💣 قنبلة تفجيرية -85!");document.getElementById('kill-feed').innerText="💣 ألقيت قنبلة تفجيرية نحو الخصم!"}}
+function useMedkit(){document.getElementById('btn-medkit').disabled=true;myHealth=Math.min(100,myHealth+50);updateHUD();document.getElementById('kill-feed').innerText="💊 استخدمت حقيبة الإسعاف (+50 صحة)"}
+function showDamagePopup(txt){const p=document.getElementById('red-damage-popup');p.innerText=txt;p.style.display='block';setTimeout(()=>p.style.display='none',400)}
+function flashScreen(id,ms){const el=document.getElementById(id);el.style.display='block';setTimeout(()=>el.style.display='none',ms)}
+function updateHUD(){document.getElementById('my-kills').innerText=myKills;document.getElementById('enemy-kills').innerText=enemyKills;document.getElementById('health-bar').style.width=myHealth+'%';document.getElementById('health-text').innerText=`دمك: ${myHealth}%`;const w=WEAPONS[activeSlot];document.getElementById('ammo-text').innerText=`${w.icon} ${w.name}: ${ammoPool[activeSlot]} / ${w.maxAmmo}`;document.getElementById('m4-ammo-mini').innerText=`${ammoPool.m4}/40`;document.getElementById('sniper-ammo-mini').innerText=`${ammoPool.sniper}/8`}
+function endMatch(won){stopFiring();gameActive=false;clearInterval(timerInterval);document.getElementById('hud').style.display='none';document.getElementById('gameover-screen').style.display='flex';document.getElementById('winner-title').innerText=won?"🏆 مبروك! انتصرت بالمعركة":"💀 انتهت الجولة لصالح خصمك";document.getElementById('final-score').innerText=`${myKills} - ${enemyKills}`;document.getElementById('stat-shots').innerText=stats.shots;document.getElementById('stat-headshots').innerText=stats.headshots;document.getElementById('stat-body-legs').innerText=`${stats.bodyHits} / ${stats.legHits}`}
+function backToLobby(){stopFiring();gameActive=false;clearInterval(timerInterval);clearInterval(trainingLoop);if(videoTrack)videoTrack.stop();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}document.getElementById('hud').style.display='none';document.getElementById('gameover-screen').style.display='none';document.getElementById('setup-screen').style.display='flex'}
+</script>
+</body>
+</html>
+
