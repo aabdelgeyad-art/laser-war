@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070b14">
+<title>ساحة الليزر برو</title>
+<link rel="icon" type="image/png" href="Screenshot_٢٠٢٦١٢٢١-١٨٥٥١٦ (1).png">
+<link rel="apple-touch-icon" href="Screenshot_٢٠٢٦١٢٢١-١٨٥٥١٦ (1).png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+  body { background: #000; color: #fff; overflow: hidden; width: 100vw; height: 100vh; }
+  video#camera { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; transition: transform 0.25s ease, filter 0.3s ease; }
+
+  video.night-vision { filter: brightness(1.6) contrast(1.4) sepia(100%) hue-rotate(70deg) saturate(400%); }
+  #nv-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2; display: none;
+    background: linear-gradient(rgba(0, 255, 65, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 65, 0.08) 1px, transparent 1px);
+    background-size: 25px 25px; box-shadow: inset 0 0 80px rgba(0, 40, 0, 0.9);
+  }
+
+  #setup-screen {
+    position: fixed; inset: 0;
+    background: linear-gradient(rgba(7, 11, 20, 0.68), rgba(7, 11, 20, 0.92)), url('Screenshot_٢٠٢٦١٢٢١-١٨٥٥١٦ (1).png') center/cover no-repeat;
+    z-index: 100; display: flex; flex-direction: column; padding: 14px; overflow-y: auto; gap: 10px; justify-content: space-between;
+  }
+  .lobby-header { text-align: center; }
+  .lobby-header h1 { color: #00f0ff; font-size: 1.55rem; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95); }
+  .badges { display: flex; justify-content: center; gap: 6px; margin-top: 5px; }
+  .badge { background: rgba(34, 197, 94, 0.22); border: 1px solid #22c55e; color: #22c55e; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; }
+
+  .card { background: rgba(16, 24, 39, 0.85); padding: 11px; border-radius: 12px; border: 1px solid rgba(0, 240, 255, 0.35); backdrop-filter: blur(4px); }
+  .card-title { font-size: 0.85rem; color: #facc15; font-weight: bold; margin-bottom: 7px; }
+  
+  .weapons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .weapon-option { background: rgba(11, 17, 30, 0.9); border: 2px solid #334155; border-radius: 10px; padding: 7px 4px; text-align: center; cursor: pointer; }
+  .weapon-option.active { border-color: #00f0ff; background: rgba(0, 240, 255, 0.2); }
+  .w-icon { font-size: 1.3rem; }
+  .w-name { font-size: 0.75rem; font-weight: bold; margin-top: 2px; }
+  .w-desc { font-size: 0.62rem; color: #cbd5e1; }
+
+  .switch-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 7px; border-top: 1px solid #2a3b55; font-size: 0.8rem; }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: #00f0ff; }
+
+  input[type="text"], button { width: 100%; padding: 10px; border-radius: 9px; border: none; font-size: 0.92rem; margin-top: 5px; }
+  input[type="text"] {
+    background: #0b111e; color: #00f0ff; border: 1.5px solid #334155;
+    text-align: center; font-weight: 900; letter-spacing: 1px; font-size: 0.85rem; direction: ltr;
+  }
+  button { background: #00f0ff; color: #000; font-weight: 800; cursor: pointer; }
+  button.secondary { background: #334155; color: #fff; }
+  button.start-btn { background: linear-gradient(90deg, #ef4444, #dc2626); color: #fff; font-size: 1.08rem; padding: 13px; box-shadow: 0 0 20px rgba(239, 68, 68, 0.6); }
+  .row { display: flex; gap: 8px; }
+
+  #room-box { display: none; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .code-display {
+    background: #050811; border: 1.5px dashed #facc15; padding: 8px; border-radius: 8px;
+    text-align: center; font-size: 0.8rem; font-weight: bold; color: #facc15; word-break: break-all; direction: ltr; user-select: all;
+  }
+
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
+  #scoreboard {
+    position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85); border: 2px solid #00f0ff; border-radius: 14px;
+    padding: 5px 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .score-box { text-align: center; }
+  .score-label { font-size: 0.68rem; color: #94a3b8; }
+  .score-val { font-size: 1.5rem; font-weight: 900; }
+  #my-kills { color: #22c55e; }
+  #enemy-kills { color: #ef4444; }
+  #match-timer { font-size: 1rem; font-weight: 900; color: #fff; background: #1e293b; padding: 2px 8px; border-radius: 6px; }
+  .target-limit { font-size: 0.68rem; color: #facc15; text-align: center; }
+
+  #kill-feed {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.68); padding: 3px 12px; border-radius: 20px;
+    font-size: 0.72rem; color: #38bdf8; white-space: nowrap; max-width: 90%; overflow: hidden;
+  }
+
+  #bars-container {
+    position: fixed; top: 92px; left: 50%; transform: translateX(-50%);
+    width: 84%; max-width: 340px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .bar-bg { background: rgba(0,0,0,0.75); padding: 4px; border-radius: 8px; border: 1px solid #475569; }
+  #health-bar { height: 11px; width: 100%; background: #22c55e; border-radius: 5px; transition: width 0.2s; }
+  #health-text { text-align: center; font-size: 0.72rem; font-weight: bold; margin-top: 2px; }
+  #ammo-row { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.75); padding: 4px 10px; border-radius: 8px; border: 1px solid #334155; font-size: 0.78rem; }
+  #reload-btn { width: auto; padding: 3px 9px; margin: 0; font-size: 0.72rem; background: #facc15; color: #000; pointer-events: auto; }
+
+  #reticle {
+    position: fixed; top: 52%; left: 50%; transform: translate(-50%, -50%);
+    width: 100px; height: 225px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  .zone {
+    width: 100%; border: 2px dashed rgba(255, 255, 255, 0.6); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold;
+    color: #fff; background: rgba(0,0,0,0.18); text-shadow: 0 1px 4px #000;
+  }
+  #zone-head { height: 24%; border-color: #ef4444; }
+  #zone-body { height: 44%; border-color: #facc15; }
+  #zone-legs { height: 28%; border-color: #38bdf8; }
+
+  #weapon-barrel {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 54px; height: 95px; background: linear-gradient(180deg, #00f0ff 0%, #1e293b 25%, #0f172a 100%);
+    border-top-left-radius: 14px; border-top-right-radius: 14px; border: 2px solid #38bdf8; opacity: 0.85; z-index: 12; transition: transform 0.08s;
+  }
+
+  #side-abilities { position: fixed; right: 10px; top: 155px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; z-index: 30; }
+  #left-tools { position: fixed; left: 10px; top: 155px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; z-index: 30; }
+  .ability-btn {
+    width: 52px; height: 52px; border-radius: 12px; background: rgba(15, 23, 42, 0.88);
+    border: 2px solid #00f0ff; color: #fff; font-size: 0.62rem; font-weight: bold;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; margin: 0;
+  }
+  .ability-btn:disabled { opacity: 0.35; border-color: #475569; }
+  .ability-icon { font-size: 1.15rem; }
+
+  #laser-beam { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); width: 8px; height: 42%; background: #00f0ff; box-shadow: 0 0 25px #00f0ff; display: none; z-index: 15; }
+  #hit-flash { position: fixed; inset: 0; background: rgba(239, 68, 68, 0.65); display: none; z-index: 20; pointer-events: none; }
+  #flashbang-screen { position: fixed; inset: 0; background: #fff; display: none; z-index: 90; pointer-events: none; }
+  #shield-overlay { position: fixed; inset: 0; border: 8px solid #38bdf8; box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.6); display: none; z-index: 18; pointer-events: none; }
+  #hit-banner { position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%); font-size: 1.25rem; font-weight: 900; text-shadow: 0 2px 10px #000; display: none; z-index: 25; text-align: center; width: 90%; }
+
+  #controls { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; pointer-events: auto; z-index: 30; }
+  .fire-zone-btn {
+    width: 74px; height: 74px; border-radius: 50%; border: 3px solid #fff;
+    color: #fff; font-weight: 900; font-size: 0.8rem; box-shadow: 0 0 18px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .fire-zone-btn:active { transform: scale(0.9); }
+  #btn-head { background: rgba(239, 68, 68, 0.92); }
+  #btn-body { background: rgba(234, 179, 8, 0.92); width: 88px; height: 88px; font-size: 0.92rem; }
+  #btn-legs { background: rgba(2, 132, 199, 0.92); }
+
+  #gameover-screen {
+    position: fixed; inset: 0; background: radial-gradient(circle, #132238 0%, #050811 100%); z-index: 200;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center;
+  }
+  .stats-box {
+    width: 100%; max-width: 340px; background: rgba(22, 32, 50, 0.9); border: 1px solid #00f0ff;
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat-row { display: flex; justify-content: space-between; font-size: 0.9rem; border-bottom: 1px solid #2a3b55; padding-bottom: 5px; }
+  .stat-row:last-child { border: none; }
+  .rank-badge { background: rgba(250, 204, 21, 0.15); border: 1px solid #facc15; color: #facc15; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<video id="camera" autoplay playsinline></video>
+<div id="nv-grid"></div>
+
+<div id="setup-screen">
+  <div class="lobby-header">
+    <h1>🔫 ساحة الليزر برو</h1>
+    <div class="badges">
+      <span class="badge">يعمل بدون نت 100%</span>
+      <span class="badge">نقطة اتصال Hotspot</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">1. اختر سلاحك للمعركة:</div>
+    <div class="weapons-grid">
+      <div class="weapon-option active" id="w-pistol" onclick="selectWeapon('pistol')">
+        <div class="w-icon">🔫</div>
+        <div class="w-name">مسدس ليزر</div>
+        <div class="w-desc">12 طلقة | سريع</div>
+      </div>
+      <div class="weapon-option" id="w-rifle" onclick="selectWeapon('rifle')">
+        <div class="w-icon">🔥</div>
+        <div class="w-name">رشاش آلي</div>
+        <div class="w-desc">25 طلقة | متتابع</div>
+      </div>
+      <div class="weapon-option" id="w-sniper" onclick="selectWeapon('sniper')">
+        <div class="w-icon">🎯</div>
+        <div class="w-name">قناصة ليزر</div>
+        <div class="w-desc">5 طلقات | ضرر 75%</div>
+      </div>
+    </div>
+    <div class="switch-row">
+      <span>🔦 وميض فلاش الكاميرا مع الطلقات</span>
+      <input type="checkbox" id="flash-toggle" checked>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. الربط السريع (بدون نت عبر Hotspot):</div>
+    <div class="row">
+      <button onclick="createShortHost()">👑 إنشاء غرفة</button>
+      <button class="secondary" onclick="prepareShortGuest()">👤 دخول غرفة</button>
+    </div>
+    <div id="room-box">
+      <label id="room-label" style="font-size:0.78rem; color:#cbd5e1;">رمز غرفتك:</label>
+      <div class="code-display" id="my-short-code">جاري توليد الرمز...</div>
+      <button class="secondary" id="copy-btn" onclick="copyShortCode()" style="padding:6px; font-size:0.8rem;">📋 نسخ الرمز</button>
+      <input type="text" id="partner-short-code" placeholder="الصق رمز صديقك هنا...">
+      <button onclick="joinByShortCode()">🔗 اتصال فوري</button>
+    </div>
+    <p id="conn-status" style="margin-top:8px; font-size:0.82rem; color:#facc15; text-align:center;">الحالة: فعّل نقطة الاتصال ثم اختر إنشاء أو دخول</p>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">🔥 ابدأ المعركة الآن</button>
+</div>
+
+<div id="hud">
+  <div id="scoreboard">
+    <div class="score-box">
+      <div class="score-label">كلاتي</div>
+      <div class="score-val" id="my-kills">0</div>
+    </div>
+    <div>
+      <div id="match-timer">05:00</div>
+      <div class="target-limit">من 15 قتلة</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">كلاته</div>
+      <div class="score-val" id="enemy-kills">0</div>
+    </div>
+  </div>
+
+  <div id="kill-feed">⚡ المعركة بدأت! استعد للتصويب</div>
+
+  <div id="bars-container">
+    <div class="bar-bg">
+      <div id="health-bar"></div>
+      <div id="health-text">دمك: 100%</div>
+    </div>
+    <div id="ammo-row">
+      <span id="ammo-text">🔫 الذخيرة: 12 / 12</span>
+      <button id="reload-btn" onclick="reloadWeapon()">🔄 تلقيم</button>
+    </div>
+  </div>
+
+  <div id="side-abilities">
+    <button class="ability-btn" id="btn-flashbang" onclick="throwFlashbang()">
+      <span class="ability-icon">💥</span>
+      <span>فلاش</span>
+    </button>
+    <button class="ability-btn" id="btn-frag" onclick="throwFrag()">
+      <span class="ability-icon">💣</span>
+      <span>قنبلة</span>
+    </button>
+    <button class="ability-btn" id="btn-medkit" onclick="useMedkit()">
+      <span class="ability-icon">💊</span>
+      <span>إسعاف</span>
+    </button>
+  </div>
+
+  <div id="left-tools">
+    <button class="ability-btn" id="btn-nv" onclick="toggleNightVision()">
+      <span class="ability-icon">👁️</span>
+      <span>رؤية ليلية</span>
+    </button>
+    <button class="ability-btn" id="btn-zoom" onclick="toggleZoom()">
+      <span class="ability-icon">🔍</span>
+      <span>زوم ×2</span>
+    </button>
+    <button class="ability-btn" onclick="switchCamera()">
+      <span class="ability-icon">🔄</span>
+      <span>كاميرا</span>
+    </button>
+  </div>
+
+  <div id="reticle">
+    <div class="zone" id="zone-head">رأس (100%)</div>
+    <div class="zone" id="zone-body">بطن (<span id="body-dmg-label">50%</span>)</div>
+    <div class="zone" id="zone-legs">رجل (25%)</div>
+  </div>
+
+  <div id="weapon-barrel"></div>
+  <div id="laser-beam"></div>
+  <div id="hit-flash"></div>
+  <div id="flashbang-screen"></div>
+  <div id="shield-overlay"></div>
+  <div id="hit-banner"></div>
+
+  <div id="controls">
+    <button class="fire-zone-btn" id="btn-legs" onclick="shoot('legs', 25, 'إصابة بالرجل (-25%)')">رجل<br>25%</button>
+    <button class="fire-zone-btn" id="btn-body" onclick="shoot('body', weaponConfig.bodyDmg, 'إصابة بالبطن (-' + weaponConfig.bodyDmg + '%)')">بطن<br><span id="btn-body-pct">50%</span></button>
+    <button class="fire-zone-btn" id="btn-head" onclick="shoot('head', 100, 'هيدشوت! موت فوري')">رأس<br>100%</button>
+  </div>
+</div>
+
+<div id="gameover-screen">
+  <h1 id="winner-title" style="font-size:2rem;"></h1>
+  <div class="rank-badge" id="player-title">🏅 اللقب: مقاتل محترف</div>
+  
+  <div class="stats-box">
+    <div class="stat-row"><span>النتيجة النهائية:</span><strong id="final-score" style="color:#00f0ff;">0 - 0</strong></div>
+    <div class="stat-row"><span>إجمالي الطلقات المطلقة:</span><strong id="stat-shots">0</strong></div>
+    <div class="stat-row"><span>عدد الهيدشوت (الرأس):</span><strong id="stat-headshots" style="color:#ef4444;">0</strong></div>
+    <div class="stat-row"><span>إصابات البطن / الرجل:</span><strong id="stat-body-legs">0 / 0</strong></div>
+    <div class="stat-row"><span>القنابل المستخدمة:</span><strong id="stat-nades">0</strong></div>
+  </div>
+
+  <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:8px;">
+    <button onclick="resetMatch()" style="background:#22c55e; color:#000;">🔄 لعب جولة جديدة</button>
+    <button class="secondary" onclick="backToLobby()">🏠 العودة لقائمة البداية</button>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    const swCode = "self.addEventListener('install', e => e.waitUntil(caches.open('lt-v1').then(c => c.addAll(['./', encodeURI('Screenshot_٢٠٢٦١٢٢١-١٨٥٥١٦ (1).png')])))); self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));";
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+  }
+
+  const TARGET_KILLS = 15;
+  const WEAPONS = {
+    pistol: { name: "مسدس ليزر", maxAmmo: 12, reloadTime: 1500, bodyDmg: 50, color: "#00f0ff" },
+    rifle:  { name: "رشاش آلي", maxAmmo: 25, reloadTime: 2500, bodyDmg: 50, color: "#facc15" },
+    sniper: { name: "قناصة ليزر", maxAmmo: 5, reloadTime: 3000, bodyDmg: 75, color: "#ef4444" }
+  };
+
+  let selectedWeaponKey = 'pistol', weaponConfig = WEAPONS.pistol;
+  let myHealth = 100, myKills = 0, enemyKills = 0;
+  let ammo = 12, isReloading = false, isShielded = false, gameActive = false;
+  let hasFlashbang = true, hasFrag = true, canMedkit = true, isZoomed = false, isNightVision = false;
+  let timeLeft = 300, timerInterval = null, currentFacingMode = "environment", videoTrack = null;
+  let stats = { shots: 0, headshots: 0, bodyHits: 0, legHits: 0, nades: 0 };
+
+  function selectWeapon(key) {
+    selectedWeaponKey = key;
+    weaponConfig = WEAPONS[key];
+    document.querySelectorAll('.weapon-option').forEach(el => el.classList.remove('active'));
+    document.getElementById('w-' + key).classList.add('active');
+  }
+
+  let pc = new RTCPeerConnection({ iceServers: [] });
+  let dataChannel = null;
+  let isHost = false;
+
+  function setupDataChannel(channel) {
+    dataChannel = channel;
+    dataChannel.onopen = () => {
+      document.getElementById('conn-status').innerText = "✅ تم الربط بنجاح عبر نقطة الاتصال!";
+      document.getElementById('conn-status').style.color = "#22c55e";
+    };
+    dataChannel.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'HIT') receiveDamage(msg.damage, msg.zoneName);
+      else if (msg.type === 'FLASHBANG') triggerBlindedEffect();
+      else if (msg.type === 'FRAG') receiveDamage(60, "انفجار قنبلة يدوية (-60%)");
+      else if (msg.type === 'CONFIRMED_KILL') { myKills++; addKillFeed("🎯 أقصيت الخصم وسجلت قتلة!"); updateHUD(); checkWinner(); }
+      else if (msg.type === 'SHIELD_BLOCK') showBanner("🛡️ الخصم محمي بدرع الإحياء!", "#38bdf8");
+      else if (msg.type === 'RESET') resetVariables();
+    };
+  }
+
+  function compressSDP(sdp) {
+    const ufrag = (sdp.match(/a=ice-ufrag:([^\r\n]+)/) || [])[1] || "";
+    const pwd = (sdp.match(/a=ice-pwd:([^\r\n]+)/) || [])[1] || "";
+    const fp = (sdp.match(/a=fingerprint:sha-256 ([^\r\n]+)/) || [])[1] || "";
+    const cand = (sdp.match(/a=candidate:\S+ 1 udp \d+ ([\d.]+) (\d+) typ host/) || []);
+    const ipHex = cand[1] ? cand[1].split('.').map(n => Number(n).toString(16).padStart(2, '0')).join('') : "c0a82b01";
+    const portHex = cand[2] ? Number(cand[2]).toString(16).padStart(4, '0') : "c350";
+    return `${ipHex}${portHex}-${ufrag}-${pwd}-${fp.replace(/:/g, '')}`;
+  }
+
+  function expandSDP(shortStr, type) {
+    const [net, ufrag, pwd, fpRaw] = shortStr.trim().split('-');
+    const ip = [0, 2, 4, 6].map(i => parseInt(net.substr(i, 2), 16)).join('.');
+    const port = parseInt(net.substr(8, 4), 16);
+    const fp = fpRaw.match(/.{2}/g).join(':');
+    return {
+      type: type,
+      sdp: `v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\nm=application ${port} UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 ${ip}\r\na=ice-ufrag:${ufrag}\r\na=ice-pwd:${pwd}\r\na=fingerprint:sha-256 ${fp}\r\na=setup:${type === 'offer' ? 'actpass' : 'active'}\r\na=mid:0\r\na=sctp-port:5000\r\na=candidate:1 1 udp 2122260223 ${ip} ${port} typ host\r\n`
+    };
+  }
+
+  async function createShortHost() {
+    isHost = true;
+    document.getElementById('room-box').style.display = 'flex';
+       document.getElementById('my-short-code').style.display = 'block';
+    document.getElementById('copy-btn').style.display = 'block';
+    document.getElementById('room-label').innerText = "1. انسخ هذا الرمز وأرسله لصديقك، ثم الصق رمزه بالأسفل:";
+    setupDataChannel(pc.createDataChannel("lasertag"));
+    pc.onicecandidate = (e) => {
+      if (!e.candidate) document.getElementById('my-short-code').innerText = compressSDP(pc.localDescription.sdp);
+    };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+  }
+
+  function prepareShortGuest() {
+    isHost = false;
+    document.getElementById('room-box').style.display = 'flex';
+    document.getElementById('my-short-code').style.display = 'none';
+    document.getElementById('copy-btn').style.display = 'none';
+    document.getElementById('room-label').innerText = "1. الصق رمز المضيف بالأسفل واضغط اتصال:";
+    pc.ondatachannel = (e) => setupDataChannel(e.channel);
+  }
+
+  function copyShortCode() {
+    const text = document.getElementById('my-short-code').innerText;
+    navigator.clipboard.writeText(text).then(() => alert("تم نسخ الرمز!"));
+  }
+
+  async function joinByShortCode() {
+    const code = document.getElementById('partner-short-code').value.trim();
+    if (!code.includes('-')) return alert("تأكد من لصق الرمز كاملاً");
+    const desc = expandSDP(code, isHost ? 'answer' : 'offer');
+    await pc.setRemoteDescription(desc);
+    if (!isHost) {
+      document.getElementById('my-short-code').style.display = 'block';
+      document.getElementById('copy-btn').style.display = 'block';
+      document.getElementById('room-label').innerText = "2. الآن انسخ رمزك هذا وأرسله للمضيف ليكتمل الاتصال:";
+      pc.onicecandidate = (e) => {
+        if (!e.candidate) document.getElementById('my-short-code').innerText = compressSDP(pc.localDescription.sdp);
+      };
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+    }
+  }
+
+  async function startCamera() {
+    try {
+      if (videoTrack) videoTrack.stop();
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false });
+      document.getElementById('camera').srcObject = stream;
+      videoTrack = stream.getVideoTracks()[0];
+    } catch (err) { alert("يرجى إعطاء صلاحية الكاميرا."); }
+  }
+
+  function switchCamera() {
+    currentFacingMode = (currentFacingMode === "environment") ? "user" : "environment";
+    startCamera();
+  }
+
+  function toggleNightVision() {
+    isNightVision = !isNightVision;
+    const vid = document.getElementById('camera'), grid = document.getElementById('nv-grid'), btn = document.getElementById('btn-nv');
+    vid.classList.toggle('night-vision', isNightVision);
+    grid.style.display = isNightVision ? 'block' : 'none';
+    btn.style.borderColor = isNightVision ? '#22c55e' : '#00f0ff';
+    btn.style.color = isNightVision ? '#22c55e' : '#fff';
+  }
+
+  function toggleZoom() {
+    isZoomed = !isZoomed;
+    document.getElementById('camera').style.transform = isZoomed ? "scale(2)" : "scale(1)";
+    document.getElementById('btn-zoom').style.borderColor = isZoomed ? "#facc15" : "#00f0ff";
+  }
+
+  async function triggerFlashPulse() {
+    if (!document.getElementById('flash-toggle').checked || !videoTrack) return;
+    try {
+      await videoTrack.applyConstraints({ advanced: [{ torch: true }] });
+      setTimeout(() => videoTrack.applyConstraints({ advanced: [{ torch: false }] }), 90);
+    } catch (e) {}
+  }
+
+  function startGame() {
+    startCamera();
+    ammo = weaponConfig.maxAmmo;
+    document.getElementById('body-dmg-label').innerText = weaponConfig.bodyDmg + "%";
+    document.getElementById('btn-body-pct').innerText = weaponConfig.bodyDmg + "%";
+    document.getElementById('laser-beam').style.background = weaponConfig.color;
+    document.getElementById('laser-beam').style.boxShadow = `0 0 25px ${weaponConfig.color}`;
+    if (selectedWeaponKey === 'sniper' && !isZoomed) toggleZoom();
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('hud').style.display = 'block';
+    gameActive = true;
+    updateAmmoUI();
+    startTimer();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 300;
+    timerInterval = setInterval(() => {
+      if (!gameActive) return;
+      timeLeft--;
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('match-timer').innerText = `${m}:${s}`;
+      if (timeLeft <= 0) endByTime();
+    }, 1000);
+  }
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freqStart, freqEnd, type, duration, vol = 0.28) {
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function shoot(zone, damage, label) {
+    if (!gameActive) return;
+    if (isReloading) return showBanner("⏳ جاري التلقيم...", "#facc15");
+    if (ammo <= 0) return reloadWeapon();
+
+    ammo--;
+    stats.shots++;
+    if (zone === 'head') stats.headshots++;
+    else if (zone === 'body') stats.bodyHits++;
+    else stats.legHits++;
+
+    updateAmmoUI();
+    triggerFlashPulse();
+
+    const barrel = document.getElementById('weapon-barrel');
+    barrel.style.transform = "translateX(-50%) translateY(14px)";
+    setTimeout(() => barrel.style.transform = "translateX(-50%) translateY(0)", 90);
+
+    const beam = document.getElementById('laser-beam');
+    beam.style.display = 'block';
+    setTimeout(() => beam.style.display = 'none', 100);
+
+    playTone(selectedWeaponKey === 'sniper' ? 400 : 800, 100, 'sawtooth', 0.16);
+    showBanner("أطلقت: " + label, "#22c55e");
+    if (navigator.vibrate) navigator.vibrate(65);
+
+    if (dataChannel && dataChannel.readyState === 'open') {
+      dataChannel.send(JSON.stringify({ type: 'HIT', damage: damage, zoneName: label }));
+    }
+    if (ammo === 0) reloadWeapon();
+  }
+
+  function reloadWeapon() {
+    if (isReloading || ammo === weaponConfig.maxAmmo) return;
+    isReloading = true;
+    document.getElementById('ammo-text').innerText = "⏳ جاري التلقيم...";
+    playTone(250, 550, 'triangle', 0.25);
+    setTimeout(() => {
+      ammo = weaponConfig.maxAmmo;
+      isReloading = false;
+      updateAmmoUI();
+      playTone(600, 950, 'sine', 0.15);
+    }, weaponConfig.reloadTime);
+  }
+
+  function updateAmmoUI() {
+    document.getElementById('ammo-text').innerText = `🔫 ${weaponConfig.name}: ${ammo} / ${weaponConfig.maxAmmo}`;
+  }
+
+  function throwFlashbang() {
+    if (!gameActive || !hasFlashbang) return;
+    hasFlashbang = false; stats.nades++;
+    document.getElementById('btn-flashbang').disabled = true;
+    addKillFeed("💥 ألقيت قنبلة فلاش ضوئية!");
+    playTone(1200, 300, 'sine', 0.3);
+    if (dataChannel && dataChannel.readyState === 'open') dataChannel.send(JSON.stringify({ type: 'FLASHBANG' }));
+  }
+
+  function triggerBlindedEffect() {
+    const fb = document.getElementById('flashbang-screen');
+    fb.style.display = 'block'; fb.style.opacity = '1';
+    playTone(3200, 3100, 'sine', 2.8, 0.35);
+    if (navigator.vibrate) navigator.vibrate(400);
+    addKillFeed("💥 أصابتك قنبلة فلاش من الخصم!");
+    setTimeout(() => {
+      fb.style.transition = "opacity 1s"; fb.style.opacity = "0";
+      setTimeout(() => { fb.style.display = 'none'; fb.style.transition = 'none'; }, 1000);
+    }, 2200);
+  }
+
+  function throwFrag() {
+    if (!gameActive || !hasFrag) return;
+    hasFrag = false; stats.nades++;
+    document.getElementById('btn-frag').disabled = true;
+    addKillFeed("💣 ألقيت قنبلة انفجارية (-60%)!");
+    playTone(220, 50, 'sawtooth', 0.45);
+    if (dataChannel && dataChannel.readyState === 'open') dataChannel.send(JSON.stringify({ type: 'FRAG' }));
+    setTimeout(() => { hasFrag = true; document.getElementById('btn-frag').disabled = false; }, 40000);
+  }
+
+  function useMedkit() {
+    if (!gameActive || !canMedkit || myHealth >= 100) return;
+    canMedkit = false;
+    document.getElementById('btn-medkit').disabled = true;
+    myHealth = Math.min(100, myHealth + 50);
+    updateHUD();
+    addKillFeed("💊 استخدمت حقيبة إسعاف (+50% دم)");
+    playTone(400, 850, 'sine', 0.3);
+    setTimeout(() => { canMedkit = true; document.getElementById('btn-medkit').disabled = false; }, 45000);
+  }
+
+  function receiveDamage(damage, zoneName) {
+    if (!gameActive) return;
+    if (isShielded) {
+      if (dataChannel && dataChannel.readyState === 'open') dataChannel.send(JSON.stringify({ type: 'SHIELD_BLOCK' }));
+      return;
+    }
+
+    myHealth -= damage;
+    const flash = document.getElementById('hit-flash');
+    flash.style.display = 'block';
+    setTimeout(() => flash.style.display = 'none', 250);
+    if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+    showBanner("تلقيت " + zoneName, "#ef4444");
+
+    if (myHealth <= 0) {
+      myHealth = 100; enemyKills++; hasFlashbang = true;
+      document.getElementById('btn-flashbang').disabled = false;
+      addKillFeed("💀 أقصاك الخصم! درع حماية 3 ثوانٍ");
+      if (dataChannel && dataChannel.readyState === 'open') dataChannel.send(JSON.stringify({ type: 'CONFIRMED_KILL' }));
+      activateSpawnShield(); updateHUD(); checkWinner();
+    } else {
+      updateHUD();
+    }
+  }
+
+  function activateSpawnShield() {
+    isShielded = true;
+    document.getElementById('shield-overlay').style.display = 'block';
+    setTimeout(() => { isShielded = false; document.getElementById('shield-overlay').style.display = 'none'; }, 3000);
+  }
+
+    function addKillFeed(text) { document.getElementById('kill-feed').innerText = text; }
+
+  function showBanner(text, color) {
+    const b = document.getElementById('hit-banner');
+    b.innerText = text; b.style.color = color; b.style.display = 'block';
+    setTimeout(() => b.style.display = 'none', 1100);
+  }
+
+  function updateHUD() {
+    document.getElementById('my-kills').innerText = myKills;
+    document.getElementById('enemy-kills').innerText = enemyKills;
+    const bar = document.getElementById('health-bar');
+    bar.style.width = myHealth + "%";
+    bar.style.background = myHealth > 50 ? "#22c55e" : (myHealth > 25 ? "#facc15" : "#ef4444");
+    document.getElementById('health-text').innerText = `دمك: ${myHealth}%`;
+  }
+
+  function checkWinner() {
+    if (myKills >= TARGET_KILLS || enemyKills >= TARGET_KILLS) finishGame(myKills >= TARGET_KILLS ? "win" : "lose");
+  }
+
+  function endByTime() {
+    if (myKills > enemyKills) finishGame("win");
+    else if (enemyKills > myKills) finishGame("lose");
+    else finishGame("draw");
+  }
+
+  function finishGame(result) {
+    gameActive = false;
+    clearInterval(timerInterval);
+    const title = document.getElementById('winner-title');
+    if (result === "win") { title.innerText = "🏆 مبروك! أنت الفائز"; title.style.color = "#22c55e"; }
+    else if (result === "lose") { title.innerText = "💀 هاردلك! فاز الخصم"; title.style.color = "#ef4444"; }
+    else { title.innerText = "🤝 تعادل!"; title.style.color = "#facc15"; }
+
+    let rank = "⚔️ مقاتل شجاع";
+    if (stats.headshots >= 5) rank = "🎯 قناص الهيدشوت";
+    else if (stats.nades >= 3) rank = "💣 خبير المتفجرات";
+    else if (myKills >= 15) rank = "👑 أسطورة ساحة الليزر";
+
+    document.getElementById('player-title').innerText = "اللقب: " + rank;
+    document.getElementById('final-score').innerText = `${myKills} - ${enemyKills}`;
+    document.getElementById('stat-shots').innerText = stats.shots;
+    document.getElementById('stat-headshots').innerText = stats.headshots;
+    document.getElementById('stat-body-legs').innerText = `${stats.bodyHits} / ${stats.legHits}`;
+    document.getElementById('stat-nades').innerText = stats.nades;
+
+    document.getElementById('gameover-screen').style.display = 'flex';
+  }
+
+  function resetMatch() {
+    resetVariables();
+    if (dataChannel && dataChannel.readyState === 'open') dataChannel.send(JSON.stringify({ type: 'RESET' }));
+  }
+
+  function backToLobby() {
+    resetVariables();
+    gameActive = false;
+    clearInterval(timerInterval);
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('setup-screen').style.display = 'flex';
+  }
+
+  function resetVariables() {
+    myHealth = 100; myKills = 0; enemyKills = 0; ammo = weaponConfig.maxAmmo;
+    stats = { shots: 0, headshots: 0, bodyHits: 0, legHits: 0, nades: 0 };
+    hasFlashbang = true; hasFrag = true; canMedkit = true;
+    document.getElementById('btn-flashbang').disabled = false;
+    document.getElementById('btn-frag').disabled = false;
+    document.getElementById('btn-medkit').disabled = false;
+    isReloading = false; isShielded = false; gameActive = true;
+    document.getElementById('gameover-screen').style.display = 'none';
+    updateAmmoUI(); updateHUD(); startTimer();
+  }
+</script>
+</body>
+</html>
