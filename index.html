@@ -4,193 +4,83 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070b14">
-<title>ساحة الليزر برو</title>
-<link rel="icon" type="image/png" href="Screenshot_٢٠٢٦١٢٢١-١٨٥٥١٦ (1).png">
+<title>ساحة الليزر برو - التحديث الأسطوري</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#fff;overflow:hidden;width:100vw;height:100vh}
 video#camera{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .25s ease,filter .3s ease}
 video.night-vision{filter:brightness(1.6) contrast(1.4) sepia(100%) hue-rotate(70deg) saturate(400%)}
 #nv-grid{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;background:linear-gradient(rgba(0,255,65,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.08) 1px,transparent 1px);background-size:25px 25px}
-#setup-screen{position:fixed;inset:0;background:linear-gradient(rgba(7,11,20,.72),rgba(7,11,20,.94)),url('Screenshot_٢٠٢٦١٢٢١-١٨٥٥١٦ (1).png') center/cover no-repeat;z-index:100;display:flex;flex-direction:column;padding:14px;overflow-y:auto;gap:10px;justify-content:space-between}
-.lobby-header{text-align:center}.lobby-header h1{color:#00f0ff;font-size:1.55rem;text-shadow:0 2px 12px #000}
-.badges{display:flex;justify-content:center;gap:6px;margin-top:5px}.badge{background:rgba(34,197,94,.22);border:1px solid #22c55e;color:#22c55e;padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:700}
-.card{background:rgba(16,24,39,.88);padding:11px;border-radius:12px;border:1px solid rgba(0,240,255,.35)}.card-title{font-size:.85rem;color:#facc15;font-weight:700;margin-bottom:7px}
-.loadout-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gun-box{background:rgba(11,17,30,.9);border:1.5px solid #00f0ff;border-radius:10px;padding:8px;text-align:center}
-.switch-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid #2a3b55;font-size:.8rem}
+
+/* شاشة البداية */
+#setup-screen{position:fixed;inset:0;background:radial-gradient(circle at top,#111d35,#060913);z-index:100;display:flex;flex-direction:column;padding:14px;overflow-y:auto;gap:10px;justify-content:space-between}
+.lobby-header{text-align:center}.lobby-header h1{color:#00f0ff;font-size:1.45rem;text-shadow:0 2px 12px #000}
+.badges{display:flex;justify-content:center;gap:6px;margin-top:4px}.badge{background:rgba(34,197,94,.2);border:1px solid #22c55e;color:#22c55e;padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:700}
+.card{background:rgba(16,24,39,.9);padding:10px;border-radius:12px;border:1px solid rgba(0,240,255,.35)}.card-title{font-size:.82rem;color:#facc15;font-weight:700;margin-bottom:6px}
+.loadout-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gun-box{background:rgba(11,17,30,.95);border:1.5px solid #00f0ff;border-radius:10px;padding:7px;text-align:center}
+.switch-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #2a3b55;font-size:.78rem}
 input[type="checkbox"]{width:18px;height:18px;accent-color:#00f0ff}
-input[type="text"],button{width:100%;padding:10px;border-radius:9px;border:none;font-size:.92rem;margin-top:5px}
-input[type="text"]{background:#0b111e;color:#00f0ff;border:1.5px solid #334155;text-align:center;font-weight:900;font-size:.85rem;direction:ltr}
+input[type="text"],button{width:100%;padding:9px;border-radius:9px;border:none;font-size:.88rem;margin-top:5px}
+input[type="text"]{background:#0b111e;color:#00f0ff;border:1.5px solid #334155;text-align:center;font-weight:900;font-size:.8rem;direction:ltr}
 button{background:#00f0ff;color:#000;font-weight:800;cursor:pointer}button.secondary{background:#334155;color:#fff}
-button.start-btn{background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-size:1.08rem;padding:13px;box-shadow:0 0 20px rgba(239,68,68,.6)}
-.row{display:flex;gap:8px}#room-box{display:none;flex-direction:column;gap:6px;margin-top:8px}
-.code-display{background:#050811;border:1.5px dashed #facc15;padding:8px;border-radius:8px;text-align:center;font-size:.8rem;font-weight:700;color:#facc15;word-break:break-all;direction:ltr;user-select:all}
+button.training-btn{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000;font-size:.98rem;padding:11px}
+button.start-btn{background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-size:1.05rem;padding:12px;box-shadow:0 0 20px rgba(239,68,68,.5)}
+.row{display:flex;gap:8px}#room-box{display:none;flex-direction:column;gap:6px;margin-top:6px}
+.qr-flex{display:flex;gap:8px;align-items:center;background:#050811;padding:8px;border-radius:10px;border:1px dashed #facc15}
+#qr-canvas{background:#fff;padding:4px;border-radius:6px;width:96px;height:96px;flex-shrink:0}
+.code-display{font-size:.7rem;font-weight:700;color:#facc15;word-break:break-all;direction:ltr;user-select:all;max-height:85px;overflow-y:auto;flex:1;text-align:left}
+
+/* واجهة اللعب بالعرض */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
-#home-back-btn{position:fixed;top:10px;left:10px;z-index:45;pointer-events:auto;width:auto;margin:0;padding:6px 10px;border-radius:10px;background:rgba(15,23,42,.9);border:1.5px solid #ef4444;color:#fff;font-size:.72rem;font-weight:800}
-#scoreboard{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:2px solid #00f0ff;border-radius:14px;padding:4px 14px;display:flex;align-items:center;gap:12px;z-index:35}
-.score-box{text-align:center}.score-label{font-size:.65rem;color:#94a3b8}.score-val{font-size:1.4rem;font-weight:900}
-#my-kills{color:#22c55e}#enemy-kills{color:#ef4444}#match-timer{font-size:.95rem;font-weight:900;color:#fff;background:#1e293b;padding:2px 8px;border-radius:6px}.target-limit{font-size:.65rem;color:#facc15;text-align:center}
-#kill-feed{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:2px 12px;border-radius:20px;font-size:.7rem;color:#38bdf8;white-space:nowrap;z-index:35}
-#bars-container{position:fixed;top:88px;left:50%;transform:translateX(-50%);width:62%;max-width:230px;display:flex;flex-direction:column;gap:4px;z-index:35}
-.bar-bg{background:rgba(0,0,0,.78);padding:3px;border-radius:8px;border:1px solid #475569}#health-bar{height:9px;width:100%;background:#22c55e;border-radius:5px;transition:width .2s}
-#health-text{text-align:center;font-size:.68rem;font-weight:700;margin-top:1px}#ammo-row{text-align:center;background:rgba(0,0,0,.78);padding:3px 8px;border-radius:8px;border:1px solid #334155;font-size:.75rem;font-weight:700;color:#facc15}
+#home-back-btn{position:fixed;top:10px;left:12px;z-index:45;pointer-events:auto;width:auto;margin:0;padding:6px 10px;border-radius:9px;background:rgba(15,23,42,.9);border:1.5px solid #ef4444;color:#fff;font-size:.72rem;font-weight:800}
+#scoreboard{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:2px solid #00f0ff;border-radius:14px;padding:3px 16px;display:flex;align-items:center;gap:14px;z-index:35}
+.score-box{text-align:center}.score-label{font-size:.62rem;color:#cbd5e1}.score-val{font-size:1.35rem;font-weight:900}
+#my-kills{color:#38bdf8;text-shadow:0 0 8px #0284c7}#enemy-kills{color:#ef4444;text-shadow:0 0 8px #dc2626}
+#match-timer{font-size:.9rem;font-weight:900;color:#fff;background:#1e293b;padding:2px 8px;border-radius:6px}.target-limit{font-size:.62rem;color:#facc15;text-align:center}
+#kill-feed{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);padding:2px 12px;border-radius:20px;font-size:.68rem;color:#38bdf8;white-space:nowrap;z-index:35}
+
+/* شريط الصحة والذخيرة */
+#bars-container{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:220px;display:flex;flex-direction:column;gap:3px;z-index:35}
+.bar-bg{background:rgba(0,0,0,.8);padding:3px;border-radius:8px;border:1px solid #475569}#health-bar{height:8px;width:100%;background:#38bdf8;border-radius:5px;transition:width .2s}
+#health-text{text-align:center;font-size:.65rem;font-weight:700}#ammo-row{text-align:center;background:rgba(0,0,0,.8);padding:2px 8px;border-radius:8px;border:1px solid #334155;font-size:.72rem;font-weight:700;color:#facc15}
+
+/* البيك يمين ويسار */
+#peek-controls{position:fixed;top:52%;left:18px;transform:translateY(-50%);display:flex;gap:8px;pointer-events:auto;z-index:40}
+.peek-btn{width:44px;height:44px;border-radius:10px;background:rgba(15,23,42,.88);border:2px solid #facc15;color:#facc15;font-size:1.1rem;font-weight:900;margin:0;padding:0;display:flex;align-items:center;justify-content:center}
+.peek-btn.active{background:#facc15;color:#000;box-shadow:0 0 12px #facc15}
+
+/* السكوبات والتصويب */
 #scope-overlay{position:fixed;inset:0;pointer-events:none;z-index:8;display:none;align-items:center;justify-content:center}
-.scope-lens{width:270px;height:270px;border-radius:50%;border:4px solid #0f172a;box-shadow:0 0 0 2000px rgba(0,0,0,.78),inset 0 0 25px rgba(0,240,255,.25);position:relative;display:flex;align-items:center;justify-content:center}
+.scope-lens{width:240px;height:240px;border-radius:50%;border:4px solid #0f172a;box-shadow:0 0 0 2000px rgba(0,0,0,.78),inset 0 0 25px rgba(0,240,255,.25);position:relative;display:flex;align-items:center;justify-content:center}
 .scope-cross-h{position:absolute;width:100%;height:1.5px;background:rgba(255,30,30,.75)}.scope-cross-v{position:absolute;height:100%;width:1.5px;background:rgba(255,30,30,.75)}
-.scope-dot{width:7px;height:7px;background:#ff1a1a;border-radius:50%;box-shadow:0 0 8px #ff1a1a;z-index:2}.holo-ring{width:46px;height:46px;border:2.5px solid #ff1a1a;border-radius:50%;box-shadow:0 0 10px rgba(255,26,26,.8);display:flex;align-items:center;justify-content:center}
-#default-crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;pointer-events:none;z-index:9;display:flex;align-items:center;justify-content:center}
-#default-crosshair::before{content:'';position:absolute;width:28px;height:2px;background:rgba(255,40,40,.85)}#default-crosshair::after{content:'';position:absolute;height:28px;width:2px;background:rgba(255,40,40,.85)}
-.center-pip{width:6px;height:6px;background:#ff1a1a;border-radius:50%;box-shadow:0 0 8px #ff1a1a;z-index:2}
-#scope-selector-box{position:fixed;left:10px;bottom:130px;z-index:40;pointer-events:auto;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px}
-#current-scope-btn{background:rgba(15,23,42,.92);border:2px solid #facc15;color:#facc15;padding:7px 10px;border-radius:10px;font-size:.75rem;font-weight:900;width:auto;margin:0}
-#scope-menu{display:none;flex-direction:column;gap:4px;background:rgba(10,15,28,.95);border:1.5px solid #00f0ff;padding:6px;border-radius:10px;min-width:110px}
-.scope-item{background:#1e293b;color:#fff;padding:6px 10px;border-radius:7px;font-size:.75rem;font-weight:700;text-align:center;margin:0;border:1px solid transparent}.scope-item.selected{border-color:#facc15;background:rgba(250,204,21,.2);color:#facc15}
-#weapon-switch-bar{position:fixed;right:10px;bottom:115px;z-index:40;pointer-events:auto;display:flex;flex-direction:column;gap:6px}
-.slot-btn{width:92px;padding:7px 6px;border-radius:10px;background:rgba(15,23,42,.88);border:2px solid #475569;color:#cbd5e1;font-size:.72rem;font-weight:900;margin:0;text-align:center}
-.slot-btn.active{border-color:#00f0ff;background:rgba(0,240,255,.22);color:#fff;box-shadow:0 0 12px rgba(0,240,255,.4)}
-#weapon-barrel{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:48px;height:80px;background:linear-gradient(180deg,#ef4444 0%,#1e293b 25%,#0f172a 100%);border-top-left-radius:14px;border-top-right-radius:14px;border:2px solid #ef4444;opacity:.9;z-index:12;transition:transform .08s}
-#laser-beam-3d{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);width:26px;height:calc(50vh - 72px);background:linear-gradient(to top,rgba(255,20,20,.98) 0%,rgba(255,50,50,.85) 60%,#fff 100%);clip-path:polygon(15% 100%,85% 100%,54% 0%,46% 0%);filter:drop-shadow(0 0 12px #ff0000);display:none;z-index:15;pointer-events:none}
-#laser-impact{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 15%,#ff1a1a 55%,transparent 75%);box-shadow:0 0 30px #ff0000;display:none;z-index:16;pointer-events:none}
-#red-damage-popup{position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);color:#ff1a1a;font-size:2.1rem;font-weight:900;text-shadow:0 0 12px #ff0000,0 2px 4px #000;display:none;z-index:28;pointer-events:none}
-#side-abilities{position:fixed;right:10px;top:155px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;z-index:30}
-#left-tools{position:fixed;left:10px;top:155px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;z-index:30}
-.ability-btn{width:50px;height:50px;border-radius:12px;background:rgba(15,23,42,.88);border:2px solid #00f0ff;color:#fff;font-size:.6rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;margin:0}
-.ability-btn:disabled{opacity:.35;border-color:#475569}.ability-icon{font-size:1.1rem}
-#hit-flash{position:fixed;inset:0;background:rgba(239,68,68,.72);display:none;z-index:20;pointer-events:none}
-#flashbang-screen{position:fixed;inset:0;background:#fff;display:none;z-index:90;pointer-events:none}
-#shield-overlay{position:fixed;inset:0;border:8px solid #38bdf8;box-shadow:inset 0 0 40px rgba(56,189,248,.6);display:none;z-index:18;pointer-events:none}
-#hit-banner{position:fixed;top:27%;left:50%;transform:translate(-50%,-50%);font-size:1.1rem;font-weight:900;text-shadow:0 2px 10px #000;display:none;z-index:25;text-align:center;width:90%}
-#controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);pointer-events:auto;z-index:35;display:flex;align-items:center;gap:16px}
-#main-fire-btn{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#ff2a2a 0%,#991b1b 100%);border:4px solid #fff;color:#fff;font-size:1.9rem;box-shadow:0 0 25px rgba(255,26,26,.85);display:flex;align-items:center;justify-content:center;margin:0;padding:0}
- #main-fire-btn:active{transform:scale(.9)}
-#side-reload-btn{width:58px;height:58px;border-radius:50%;background:rgba(15,23,42,.92);border:2.5px solid #facc15;color:#facc15;font-size:.72rem;font-weight:900;box-shadow:0 0 15px rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:0}
-#side-reload-btn:active{transform:scale(.9)}
-#gameover-screen{position:fixed;inset:0;background:radial-gradient(circle,#132238 0%,#050811 100%);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
-.stats-box{width:100%;max-width:340px;background:rgba(22,32,50,.9);border:1px solid #00f0ff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.stat-row{display:flex;justify-content:space-between;font-size:.9rem;border-bottom:1px solid #2a3b55;padding-bottom:5px}.rank-badge{background:rgba(250,204,21,.15);border:1px solid #facc15;color:#facc15;padding:6px 14px;border-radius:20px;font-weight:700;font-size:.95rem}
-</style>
-</head>
-<body>
-<video id="camera" autoplay playsinline></video><div id="nv-grid"></div>
-<div id="setup-screen">
-  <div class="lobby-header"><h1>🔫 ساحة الليزر برو</h1><div class="badges"><span class="badge">بدون نت 100%</span><span class="badge">M416 + سنايبر</span></div></div>
-  <div class="card">
-    <div class="card-title">1. عتادك المجهز للمعركة (التبديل داخل اللعب):</div>
-    <div class="loadout-preview">
-      <div class="gun-box"><div style="font-size:1.3rem;">🔥</div><strong>M416 رشاش</strong><div style="font-size:.65rem;color:#cbd5e1;">40 طلقة | حتى سكوب 6</div></div>
-      <div class="gun-box"><div style="font-size:1.3rem;">🎯</div><strong>سنايبر ليزر</strong><div style="font-size:.65rem;color:#cbd5e1;">8 طلقات | يدعم سكوب 8</div></div>
-    </div>
-    <div class="switch-row"><span>🔦 وميض فلاش الكاميرا مع الطلقات</span><input type="checkbox" id="flash-toggle" checked></div>
-  </div>
-  <div class="card">
-    <div class="card-title">2. الربط السريع (بدون نت عبر Hotspot):</div>
-    <div class="row"><button onclick="createShortHost()">👑 إنشاء غرفة</button><button class="secondary" onclick="prepareShortGuest()">👤 دخول غرفة</button></div>
-    <div id="room-box">
-      <label id="room-label" style="font-size:.78rem;color:#cbd5e1;">رمز غرفتك:</label>
-      <div class="code-display" id="my-short-code">جاري توليد الرمز...</div>
-      <button class="secondary" id="copy-btn" onclick="copyShortCode()" style="padding:6px;font-size:.8rem;">📋 نسخ الرمز</button>
-      <input type="text" id="partner-short-code" placeholder="الصق رمز صديقك هنا...">
-      <button onclick="joinByShortCode()">🔗 اتصال فوري</button>
-    </div>
-    <p id="conn-status" style="margin-top:8px;font-size:.82rem;color:#facc15;text-align:center;">الحالة: جاهز للعب الفردي أو الربط مع صديق</p>
-  </div>
-  <button class="start-btn" onclick="startGame()">🔥 ابدأ المعركة الآن</button>
-</div>
-<div id="hud">
-  <button id="home-back-btn" onclick="backToLobby(false)">🏠 رجوع</button>
-  <div id="scoreboard">
-    <div class="score-box"><div class="score-label">كلاتي</div><div class="score-val" id="my-kills">0</div></div>
-    <div><div id="match-timer">05:00</div><div class="target-limit">من 15 قتلة</div></div>
-    <div class="score-box"><div class="score-label">كلاته</div><div class="score-val" id="enemy-kills">0</div></div>
-  </div>
-  <div id="kill-feed">⚡ المعركة بدأت! صوّب وأطلق الليزر</div>
-  <div id="bars-container">
-    <div class="bar-bg"><div id="health-bar"></div><div id="health-text">دمك: 100%</div></div>
-    <div id="ammo-row"><span id="ammo-text">🔥 M416: 40 / 40</span></div>
-  </div>
-  <div id="default-crosshair"><div class="center-pip"></div></div>
-  <div id="scope-overlay"><div class="scope-lens"><div class="scope-cross-h" id="sc-h"></div><div class="scope-cross-v" id="sc-v"></div><div class="holo-ring" id="sc-holo"><div class="scope-dot"></div></div><div class="scope-dot" id="sc-dot"></div></div></div>
-  <div id="scope-selector-box"><button id="current-scope-btn" onclick="toggleScopeMenu()">🔭 عادي ▾</button><div id="scope-menu"></div></div>
-  <div id="weapon-switch-bar">
-    <button class="slot-btn active" id="slot-m4" onclick="switchWeapon('m4')">🔥 M416<br><span id="m4-ammo-mini" style="font-size:.65rem;color:#facc15;">40/40</span></button>
-    <button class="slot-btn" id="slot-sniper" onclick="switchWeapon('sniper')">🎯 سنايبر<br><span id="sniper-ammo-mini" style="font-size:.65rem;color:#facc15;">8/8</span></button>
-  </div>
-  <div id="side-abilities">
-    <button class="ability-btn" id="btn-flashbang" onclick="throwFlashbang()"><span class="ability-icon">💥</span><span>فلاش</span></button>
-    <button class="ability-btn" id="btn-frag" onclick="throwFrag()"><span class="ability-icon">💣</span><span>قنبلة</span></button>
-    <button class="ability-btn" id="btn-medkit" onclick="useMedkit()"><span class="ability-icon">💊</span><span>إسعاف</span></button>
-  </div>
-  <div id="left-tools">
-    <button class="ability-btn" id="btn-nv" onclick="toggleNightVision()"><span class="ability-icon">👁️</span><span>رؤية ليلية</span></button>
-    <button class="ability-btn" id="btn-cam" onclick="switchCamera()"><span class="ability-icon">🔄</span><span>كاميرا</span></button>
-  </div>
-  <div id="weapon-barrel"></div><div id="laser-beam-3d"></div><div id="laser-impact"></div><div id="red-damage-popup"></div>
-  <div id="hit-flash"></div><div id="flashbang-screen"></div><div id="shield-overlay"></div><div id="hit-banner"></div>
-  <div id="controls">
-    <button id="side-reload-btn" onclick="reloadWeapon()"><span style="font-size:1.1rem;">🔄</span><span>تعشيق</span></button>
-    <button id="main-fire-btn" ontouchstart="onFireTouchStart(event)" ontouchend="onFireTouchEnd(event)" onclick="onFireClick()">🔥</button>
-  </div>
-</div>
-<div id="gameover-screen">
-  <h1 id="winner-title" style="font-size:2rem;"></h1>
-  <div class="rank-badge" id="player-title">🏅 اللقب: مقاتل محترف</div>
-  <div class="stats-box">
-    <div class="stat-row"><span>النتيجة النهائية:</span><strong id="final-score" style="color:#00f0ff;">0 - 0</strong></div>
-    <div class="stat-row"><span>إجمالي الطلقات المطلقة:</span><strong id="stat-shots">0</strong></div>
-    <div class="stat-row"><span>عدد الهيدشوت:</span><strong id="stat-headshots" style="color:#ef4444;">0</strong></div>
-    <div class="stat-row"><span>إصابات الجسم / الأرجل:</span><strong id="stat-body-legs">0 / 0</strong></div>
-    <div class="stat-row"><span>القنابل المستخدمة:</span><strong id="stat-nades">0</strong></div>
-  </div>
-  <div style="width:100%;max-width:300px;display:flex;flex-direction:column;gap:8px;">
-    <button onclick="resetMatch()" style="background:#22c55e;color:#000;">🔄 لعب جولة جديدة</button>
-    <button class="secondary" onclick="backToLobby(false)">🏠 العودة لقائمة البداية</button>
-  </div>
-</div>
-<script>
-const TARGET_KILLS=15,WEAPONS={m4:{name:"M416",icon:"🔥",maxAmmo:40,reloadTime:2000,bodyDmg:50},sniper:{name:"سنايبر",icon:"🎯",maxAmmo:8,reloadTime:2500,bodyDmg:50}};
-const SCOPES=[{id:'none',name:'عادي',zoom:1,type:'none'},{id:'reddot',name:'نقطة',zoom:1.25,type:'dot'},{id:'holo',name:'هولو',zoom:1.35,type:'holo'},{id:'x2',name:'سكوب 2',zoom:2,type:'cross'},{id:'x3',name:'سكوب 3',zoom:3,type:'cross'},{id:'x4',name:'سكوب 4',zoom:4,type:'cross'},{id:'x6',name:'سكوب 6',zoom:6,type:'cross'},{id:'x8',name:'سكوب 8',zoom:8,type:'cross',sniperOnly:true}];
-let activeSlot='m4',ammoPool={m4:40,sniper:8},scopePool={m4:'none',sniper:'none'},myHealth=100,enemyVirtualHealth=100,myKills=0,enemyKills=0,isReloading=false,isShielded=false,gameActive=false,hasFlashbang=true,hasFrag=true,canMedkit=true,isNightVision=false,timeLeft=300,timerInterval=null,currentFacingMode="environment",videoTrack=null,stats={shots:0,headshots:0,bodyHits:0,legHits:0,nades:0},devicePitch=65,touchStartY=null,touchHandled=false;
-window.addEventListener('deviceorientation',e=>{if(e.beta!==null)devicePitch=e.beta});
-window.addEventListener('popstate',()=>{if(document.getElementById('hud').style.display==='block'||document.getElementById('gameover-screen').style.display==='flex'){backToLobby(true)}});
-function switchWeapon(slot){if(isReloading||activeSlot===slot)return;activeSlot=slot;document.getElementById('slot-m4').classList.toggle('active',slot==='m4');document.getElementById('slot-sniper').classList.toggle('active',slot==='sniper');applyScope(scopePool[slot]);renderScopeMenu();updateHUD();playTone(500,'triangle',.08)}
-function renderScopeMenu(){const m=document.getElementById('scope-menu');m.innerHTML='';SCOPES.forEach(sc=>{if(sc.sniperOnly&&activeSlot!=='sniper')return;const b=document.createElement('button');b.className='scope-item'+(scopePool[activeSlot]===sc.id?' selected':'');b.innerText=sc.name;b.onclick=()=>{applyScope(sc.id);m.style.display='none'};m.appendChild(b)})}
-function toggleScopeMenu(){renderScopeMenu();const m=document.getElementById('scope-menu');m.style.display=m.style.display==='flex'?'none':'flex'}
-function applyScope(id){const sc=SCOPES.find(s=>s.id===id)||SCOPES[0];scopePool[activeSlot]=sc.id;document.getElementById('current-scope-btn').innerText=`🔭 ${sc.name} ▾`;document.getElementById('camera').style.transform=`scale(${sc.zoom})`;const o=document.getElementById('scope-overlay'),d=document.getElementById('default-crosshair');if(sc.type==='none'){o.style.display='none';d.style.display='flex'}else{o.style.display='flex';d.style.display='none';document.getElementById('sc-h').style.display=sc.type==='cross'?'block':'none';document.getElementById('sc-v').style.display=sc.type==='cross'?'block':'none';document.getElementById('sc-holo').style.display=sc.type==='holo'?'flex':'none';document.getElementById('sc-dot').style.display=sc.type==='holo'?'none':'block'}}
-function detectAimZone(dy){if(dy!==null){if(dy<-22)return{zone:'head',dmg:100};if(dy>22)return{zone:'legs',dmg:25}}if(devicePitch>82)return{zone:'head',dmg:100};if(devicePitch<45)return{zone:'legs',dmg:25};return{zone:'body',dmg:50}}
-function onFireTouchStart(e){touchStartY=e.touches[0].clientY}
-function onFireTouchEnd(e){if(touchStartY===null)return;const dy=e.changedTouches[0].clientY-touchStartY;touchStartY=null;touchHandled=true;const a=detectAimZone(dy);shoot(a.zone,a.dmg)}
-function onFireClick(){if(touchHandled){touchHandled=false;return}const a=detectAimZone(null);shoot(a.zone,a.dmg)}
-let pc=new RTCPeerConnection({iceServers:[]}),dataChannel=null,isHost=false;
-function setupDataChannel(ch){dataChannel=ch;dataChannel.onopen=()=>{document.getElementById('conn-status').innerText="✅ تم الربط بنجاح!";document.getElementById('conn-status').style.color="#22c55e"};dataChannel.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='HIT')receiveDamage(m.damage);else if(m.type==='FLASHBANG')triggerBlindedEffect();else if(m.type==='FRAG')receiveDamage(60);else if(m.type==='RESET')resetVariables()}}
-function compressSDP(s){const u=(s.match(/a=ice-ufrag:([^\r\n]+)/)||[])[1]||"",p=(s.match(/a=ice-pwd:([^\r\n]+)/)||[])[1]||"",f=(s.match(/a=fingerprint:sha-256 ([^\r\n]+)/)||[])[1]||"",c=s.match(/a=candidate:\S+ 1 udp \d+ ([\d.]+) (\d+) typ host/)||[],i=c[1]?c[1].split('.').map(n=>Number(n).toString(16).padStart(2,'0')).join(''):"c0a82b01",o=c[2]?Number(c[2]).toString(16).padStart(4,'0'):"c350";return`${i}${o}-${u}-${p}-${f.replace(/:/g,'')}`}
-function expandSDP(str,t){const[n,u,p,fr]=str.trim().split('-'),ip=[0,2,4,6].map(i=>parseInt(n.substr(i,2),16)).join('.'),pt=parseInt(n.substr(8,4),16),fp=fr.match(/.{2}/g).join(':');return{type:t,sdp:`v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\nm=application ${pt} UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 ${ip}\r\na=ice-ufrag:${u}\r\na=ice-pwd:${p}\r\na=fingerprint:sha-256 ${fp}\r\na=setup:${t==='offer'?'actpass':'active'}\r\na=mid:0\r\na=sctp-port:5000\r\na=candidate:1 1 udp 2122260223 ${ip} ${pt} typ host\r\n`}}
-async function createShortHost(){isHost=true;document.getElementById('room-box').style.display='flex';document.getElementById('my-short-code').style.display='block';document.getElementById('copy-btn').style.display='block';setupDataChannel(pc.createDataChannel("laser"));const o=await pc.createOffer();await pc.setLocalDescription(o);setTimeout(()=>{document.getElementById('my-short-code').innerText=compressSDP(pc.localDescription.sdp)},600)}
-function prepareShortGuest(){isHost=false;document.getElementById('room-box').style.display='flex';document.getElementById('my-short-code').style.display='none';document.getElementById('copy-btn').style.display='none';pc.ondatachannel=e=>setupDataChannel(e.channel)}
-async function joinByShortCode(){const c=document.getElementById('partner-short-code').value.trim();if(!c)return alert("يرجى لصق الرمز أولاً!");try{if(isHost)await pc.setRemoteDescription(expandSDP(c,'answer'));else{await pc.setRemoteDescription(expandSDP(c,'offer'));const a=await pc.createAnswer();await pc.setLocalDescription(a);setTimeout(()=>{document.getElementById('my-short-code').style.display='block';document.getElementById('copy-btn').style.display='block';document.getElementById('my-short-code').innerText=compressSDP(pc.localDescription.sdp)},600)}}catch(e){alert("الرمز غير صحيح!")}}
-function copyShortCode(){navigator.clipboard.writeText(document.getElementById('my-short-code').innerText);alert("تم نسخ الرمز!")}
-async function startCamera(){try{if(videoTrack)videoTrack.stop();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:currentFacingMode},audio:false});document.getElementById('camera').srcObject=s;videoTrack=s.getVideoTracks()[0]}catch(e){}}
-function switchCamera(){currentFacingMode=currentFacingMode==="environment"?"user":"environment";startCamera()}
-function triggerCameraFlash(){if(!document.getElementById('flash-toggle').checked||!videoTrack)return;try{if(videoTrack.getCapabilities().torch){videoTrack.applyConstraints({advanced:[{torch:true}]});setTimeout(()=>videoTrack.applyConstraints({advanced:[{torch:false}]}),90)}}catch(e){}}
-function startGame(){history.pushState({inGame:true},'');startCamera();document.getElementById('setup-screen').style.display='none';document.getElementById('hud').style.display='block';resetVariables()}
-function resetVariables(){myHealth=100;enemyVirtualHealth=100;myKills=0;enemyKills=0;activeSlot='m4';ammoPool={m4:40,sniper:8};scopePool={m4:'none',sniper:'none'};isReloading=false;isShielded=false;hasFlashbang=true;hasFrag=true;canMedkit=true;timeLeft=300;gameActive=true;stats={shots:0,headshots:0,bodyHits:0,legHits:0,nades:0};document.getElementById('btn-flashbang').disabled=false;document.getElementById('btn-frag').disabled=false;document.getElementById('btn-medkit').disabled=false;document.getElementById('gameover-screen').style.display='none';switchWeapon('m4');startTimer()}
-function startTimer(){clearInterval(timerInterval);timerInterval=setInterval(()=>{if(!gameActive)return;timeLeft--;document.getElementById('match-timer').innerText=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`;if(timeLeft<=0)endMatch()},1000)}
-const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-function playTone(f,t,d){try{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.setValueAtTime(f,audioCtx.currentTime);g.gain.setValueAtTime(.25,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
-function showRedDamageEffect(dmg){const p=document.getElementById('red-damage-popup');p.style.transition='none';p.style.opacity='1';p.style.transform='translate(-50%,-50%) scale(1.15)';p.innerText=`-${dmg}%`;p.style.display='block';requestAnimationFrame(()=>{p.style.transition='transform .5s ease-out,opacity .5s ease-out';p.style.transform='translate(-50%,-130%) scale(1)';p.style.opacity='0'});setTimeout(()=>{p.style.display='none'},520)}
-function shoot(zone,damage){if(!gameActive||isReloading)return;if(ammoPool[activeSlot]<=0){reloadWeapon();return}ammoPool[activeSlot]--;stats.shots++;if(zone==='head')stats.headshots++;else if(zone==='body')stats.bodyHits++;else stats.legHits++;updateHUD();playTone(activeSlot==='sniper'?320:750,'sawtooth',.14);triggerCameraFlash();const b=document.getElementById('laser-beam-3d'),i=document.getElementById('laser-impact'),r=document.getElementById('weapon-barrel');b.style.display='block';i.style.display='block';r.style.transform='translateX(-50%) translateY(10px)';setTimeout(()=>{b.style.display='none';i.style.display='none';r.style.transform='translateX(-50%) translateY(0)'},130);showRedDamageEffect(damage);if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({type:'HIT',damage:damage}));enemyVirtualHealth-=damage;if(enemyVirtualHealth<=0){myKills++;enemyVirtualHealth=100;playTone(1100,'triangle',.3);showBanner("🔥 قتلت الخصم! (+1 كلة)","#22c55e");document.getElementById('kill-feed').innerText=`🎯 سجلت قتلة جديدة! المجموع: ${myKills}`;updateHUD();checkWinner()}else showBanner(`دم الخصم المتبقي: ${enemyVirtualHealth}%`,"#ff4d4d");if(ammoPool[activeSlot]===0)setTimeout(reloadWeapon,250)}
-function reloadWeapon(){const w=WEAPONS[activeSlot];if(isReloading||ammoPool[activeSlot]>=w.maxAmmo)return;isReloading=true;document.getElementById('ammo-text').innerText="🔄 جاري التعشيق...";document.getElementById('side-reload-btn').style.opacity=".4";playTone(300,'triangle',.3);setTimeout(()=>{ammoPool[activeSlot]=w.maxAmmo;isReloading=false;document.getElementById('side-reload-btn').style.opacity="1";updateHUD()},w.reloadTime)}
-function throwFlashbang(){if(!hasFlashbang||!gameActive)return;hasFlashbang=false;stats.nades++;document.getElementById('btn-flashbang').disabled=true;playTone(1200,'sine',.3);if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({type:'FLASHBANG'}));showBanner("💥 ألقيت قنبلة فلاش!","#facc15")}
-function triggerBlindedEffect(){const f=document.getElementById('flashbang-screen');f.style.display='block';f.style.opacity='1';playTone(2500,'sine',1.5);setTimeout(()=>{f.style.transition='opacity 1.5s';f.style.opacity='0';setTimeout(()=>{f.style.display='none';f.style.transition='none'},1500)},2000)}
-function throwFrag(){if(!hasFrag||!gameActive)return;hasFrag=false;stats.nades++;document.getElementById('btn-frag').disabled=true;playTone(120,'sawtooth',.5);if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({type:'FRAG'}));showRedDamageEffect(60);enemyVirtualHealth-=60;if(enemyVirtualHealth<=0){myKills++;enemyVirtualHealth=100;showBanner("💣 قتلت الخصم بالقنبلة! (+1)","#22c55e");updateHUD();checkWinner()}else showBanner(`💣 انفجار قنبلة! دم الخصم: ${enemyVirtualHealth}%`,"#ef4444")}
-function useMedkit(){if(!canMedkit||myHealth>=100||!gameActive)return;canMedkit=false;document.getElementById('btn-medkit').disabled=true;myHealth=Math.min(100,myHealth+40);updateHUD();showBanner("💊 استعدت +40% من صحتك!","#22c55e")}
-function toggleNightVision(){isNightVision=!isNightVision;document.getElementById('camera').classList.toggle('night-vision',isNightVision);document.getElementById('nv-grid').style.display=isNightVision?'block':'none'}
-function receiveDamage(dmg){if(!gameActive||isShielded)return;myHealth=Math.max(0,myHealth-dmg);updateHUD();playTone(140,'square',.35);if(navigator.vibrate)navigator.vibrate(250);document.getElementById('hit-flash').style.display='block';setTimeout(()=>document.getElementById('hit-flash').style.display='none',250);if(myHealth===0){enemyKills++;updateHUD();document.getElementById('kill-feed').innerText="💀 تم إقصاؤك!";if(!checkWinner()){myHealth=100;isShielded=true;document.getElementById('shield-overlay').style.display='block';updateHUD();setTimeout(()=>{isShielded=false;document.getElementById('shield-overlay').style.display='none'},3000)}}}
-function updateHUD(){document.getElementById('my-kills').innerText=myKills;document.getElementById('enemy-kills').innerText=enemyKills;const b=document.getElementById('health-bar');b.style.width=myHealth+"%";b.style.background=myHealth>50?"#22c55e":myHealth>25?"#facc15":"#ef4444";document.getElementById('health-text').innerText=`دمك: ${myHealth}%`;const w=WEAPONS[activeSlot];if(!isReloading)document.getElementById('ammo-text').innerText=`${w.icon} ${w.name}: ${ammoPool[activeSlot]} / ${w.maxAmmo}`;document.getElementById('m4-ammo-mini').innerText=`${ammoPool.m4}/40`;document.getElementById('sniper-ammo-mini').innerText=`${ammoPool.sniper}/8`}
-function showBanner(t,c){const b=document.getElementById('hit-banner');b.innerText=t;b.style.color=c;b.style.display='block';setTimeout(()=>b.style.display='none',1500)}
-function checkWinner(){if(myKills>=TARGET_KILLS||enemyKills>=TARGET_KILLS){endMatch();return true}return false}
-function endMatch(){gameActive=false;clearInterval(timerInterval);document.getElementById('hud').style.display='none';document.getElementById('gameover-screen').style.display='flex';const t=document.getElementById('winner-title');if(myKills>enemyKills){t.innerText="🏆 مبروك! أنت الفائز";t.style.color="#22c55e"}else if(enemyKills>myKills){t.innerText="💀 انتهت المعركة! فاز خصمك";t.style.color="#ef4444"}else{t.innerText="🤝 تعادل بطولي!";t.style.color="#facc15"}document.getElementById('player-title').innerText="🏅 اللقب: "+(stats.headshots>=5?"قناص أسطوري 🎯":myKills>=10?"مدمر الساحة 🔥":"مقاتل شجاع ⚔️");document.getElementById('final-score').innerText=`${myKills} - ${enemyKills}`;document.getElementById('stat-shots').innerText=stats.shots;document.getElementById('stat-headshots').innerText=stats.headshots;document.getElementById('stat-body-legs').innerText=`${stats.bodyHits} / ${stats.legHits}`;document.getElementById('stat-nades').innerText=stats.nades}
-function resetMatch(){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({type:'RESET'}));document.getElementById('hud').style.display='block';resetVariables()}
-function backToLobby(fromPop){gameActive=false;clearInterval(timerInterval);if(videoTrack){videoTrack.stop();videoTrack=null}document.getElementById('gameover-screen').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('setup-screen').style.display='flex';if(!fromPop&&history.state&&history.state.inGame)history.back()}
-</script>
-</body>
-</html>
+.scope-dot{width:7px;height:7px;background:#ff1a1a;border-radius:50%;box-shadow:0 0 8px #ff1a1a;z-index:2}.holo-ring{width:44px;height:44px;border:2.5px solid #ff1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#default-crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;pointer-events:none;z-index:9;display:flex;align-items:center;justify-content:center}
+#default-crosshair::before{content:'';position:absolute;width:26px;height:2px;background:rgba(255,40,40,.85)}#default-crosshair::after{content:'';position:absolute;height:26px;width:2px;background:rgba(255,40,40,.85)}
+.center-pip{width:5px;height:5px;background:#ff1a1a;border-radius:50%;z-index:2}
+
+/* أزرار التحكم الجانبية للعرض */
+#scope-selector-box{position:fixed;right:155px;top:12px;z-index:40;pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#current-scope-btn{background:rgba(15,23,42,.92);border:2px solid #facc15;color:#facc15;padding:6px 10px;border-radius:9px;font-size:.72rem;font-weight:900;width:auto;margin:0}
+#scope-menu{display:none;flex-direction:column;gap:4px;background:rgba(10,15,28,.95);border:1.5px solid #00f0ff;padding:5px;border-radius:9px;min-width:100px;max-height:190px;overflow-y:auto}
+.scope-item{background:#1e293b;color:#fff;padding:5px 8px;border-radius:6px;font-size:.7rem;font-weight:700;margin:0}.scope-item.selected{border:1px solid #facc15;color:#facc15}
+
+#weapon-switch-bar{position:fixed;left:18px;bottom:14px;z-index:40;pointer-events:auto;display:flex;gap:6px}
+.slot-btn{width:84px;padding:6px;border-radius:9px;background:rgba(15,23,42,.88);border:2px solid #475569;color:#cbd5e1;font-size:.68rem;font-weight:900;margin:0}
+.slot-btn.active{border-color:#00f0ff;background:rgba(0,240,255,.22);color:#fff}
+
+#side-abilities{position:fixed;right:12px;top:12px;display:flex;gap:5px;pointer-events:auto;z-index:30}
+#left-tools{position:fixed;left:95px;top:10px;display:flex;gap:6px;pointer-events:auto;z-index:30}
+.ability-btn{width:46px;height:46px;border-radius:10px;background:rgba(15,23,42,.9);border:1.5px solid #00f0ff;color:#fff;font-size:.52rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;margin:0;line-height:1.1}
+.ability-btn:disabled{opacity:.35}.ability-icon{font-size:.95rem;margin-bottom:2px}
+
+/* زر الإطلاق والتعشيق */
+#controls{position:fixed;right:20px;bottom:18px;pointer-events:auto;z-index:35;display:flex;align-items:center;gap:12px}
+#main-fire-btn{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ff2a2a 0%,#991b1b 100%);border:3.5px solid #fff;color:#fff;font-size:1.7rem;box-shadow:0 0 22px rgba(255,26,26,.85);display:flex;align-items:center;justify-content:center;margin:0;touch-action:none}
+#main-fire-btn:active{transform:scale(.9)}
+#side-reload-btn{width:50px;height:50px;border-radius:50%;background:rgba(15,23,42,.92);border:2px solid #facc15;color:#facc15;font-size:.65rem;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0}
+
+/* المؤثرات والدخان والانفجار والدرع */
+#weapon-barrel{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:42px;height:65px;background:linear-gradient(180deg,#ef4444 0%,#1e293b 25%,#0f172a 100%);border-top-left-radius:12px;border-top-right-radius:12px;border:2px solid #ef4444;z-index:12;transition:transform .08s}
+#laser-beam-3d{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:22px;height:calc(50vh - 60px);background:linear-gradient(to top,rgba(255,20,20,.98),#fff);clip-path:polygon(15% 100%,85% 100%,54% 0%,46% 0%);display:none;z-index:15;pointer-events:none}
+#laser-impact{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 15%,#ff1a1a 55%,transparent 75%);display:none;z-index:16;pointer-events:none}
+ 
