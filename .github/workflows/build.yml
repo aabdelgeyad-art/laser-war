@@ -1,40 +1,51 @@
 name: Build Android APK
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          java-version: '21'
           distribution: 'temurin'
-      - uses: actions/setup-node@v4
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Prepare Web Files and QR Libraries
+
+      - name: Prepare Web Files
         run: |
           mkdir -p www
           cp index.html www/
-          cp *.png www/ 2>/dev/null || true
-          curl -sL https://cloudflare.com -o www/qrcode.min.js
-          curl -sL https://jsdelivr.net -o www/jsQR.min.js
+
+      - name: Build Capacitor Android Project
+        run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Laser War Pro" "com.laserwar.pro" --web-dir=www
+          npx cap init "ساحة الليزر برو" "com.laserwar.pro" --web-dir=www
           npx cap add android
-      - name: Configure Camera and Orientation
+
+      - name: Configure Camera and Landscape Permissions
         run: |
-          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.FLASHLIGHT" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="unspecified"/' android/app/src/main/AndroidManifest.xml
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.FLASHLIGHT" \/>\n    <uses-feature android:name="android.hardware.camera" \/>\n    <application/' $MANIFEST
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/' $MANIFEST
+
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
